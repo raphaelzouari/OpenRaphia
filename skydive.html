@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#10110f">
+    <meta name="description" content="Prototype d'interface Skydive : un assistant de bureau vocal qui comprend votre écran.">
+    <title>Skydive — Votre copilote de bureau</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171815'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='22' fill='%23d4f176'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10110f;
+        --panel: #171815;
+        --panel-raised: #1d1e1a;
+        --line: #2a2b26;
+        --text: #f0efe9;
+        --muted: #888a80;
+        --subtle: #55574f;
+        --lime: #d4f176;
+        --lime-dark: #28321a;
+        --orange: #e48a64;
+        --sans: "DM Sans", system-ui, sans-serif;
+        --mono: "DM Mono", ui-monospace, monospace;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.5 var(--sans); }
+      button, textarea { color: inherit; font: inherit; }
+      button { cursor: pointer; }
+      .app { display: grid; min-height: 100vh; grid-template-rows: 60px 1fr; }
+      .topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 26px; border-bottom: 1px solid var(--line); background: #141512; }
+      .brand { display: flex; align-items: center; gap: 11px; color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+      .logo { display: grid; width: 26px; height: 26px; place-items: center; border: 1px solid #505446; border-radius: 8px; color: var(--lime); font-size: 15px; }
+      .top-center { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; }
+      .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px #d4f17650; }
+      .top-actions { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; }
+      .top-actions button { border: 0; background: none; color: inherit; }
+      .avatar { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #45463e; border-radius: 50%; color: #d3d1c7; font-size: 10px; }
+      .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr) 264px; min-height: calc(100vh - 60px); }
+      .sidebar { display: flex; flex-direction: column; padding: 24px 14px 18px; border-right: 1px solid var(--line); }
+      .side-label { margin: 0 10px 10px; color: var(--subtle); font: 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; }
+      .side-button { display: flex; width: 100%; align-items: center; gap: 11px; padding: 10px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: #a6a79e; text-align: left; font-size: 12px; }
+      .side-button:hover, .side-button.active { border-color: #34362d; background: #20211d; color: var(--text); }
+      .side-icon { width: 17px; color: #9b9d90; text-align: center; }
+      .side-button.active .side-icon { color: var(--lime); }
+      .side-spacer { height: 29px; }
+      .history { display: grid; gap: 2px; }
+      .history button { overflow: hidden; border: 0; border-radius: 5px; padding: 8px 10px; background: transparent; color: #999a91; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+      .history button:hover { background: #20211d; color: var(--text); }
+      .sidebar-bottom { margin-top: auto; padding: 14px 10px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.6; }
+      .prototype-label { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 8px; color: var(--lime); font: 9px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+      .workspace { display: flex; min-width: 0; flex-direction: column; align-items: center; padding: 28px clamp(18px, 4vw, 58px) 20px; }
+      .workspace-head { display: flex; width: 100%; max-width: 840px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+      .workspace-title { color: #d3d2c9; font-size: 12px; font-weight: 600; }
+      .workspace-subtitle { margin-top: 2px; color: var(--muted); font-size: 10px; }
+      .window-controls { display: flex; gap: 6px; }
+      .window-controls span { width: 6px; height: 6px; border-radius: 50%; background: #484941; }
+      .screen { position: relative; display: grid; width: 100%; max-width: 840px; min-height: 310px; flex: 1 1 310px; place-items: center; overflow: hidden; border: 1px solid #30312b; border-radius: 10px; background: #171814; }
+      .screen video { position: absolute; width: 100%; height: 100%; object-fit: contain; background: #0b0c0a; }
+      .screen-idle { max-width: 335px; padding: 36px 20px; text-align: center; }
+      .screen-glyph { display: grid; width: 46px; height: 46px; margin: 0 auto 16px; place-items: center; border: 1px solid #393b32; border-radius: 13px; color: var(--lime); font-size: 21px; }
+      .screen-idle h1 { margin: 0 0 7px; font-size: 14px; font-weight: 600; }
+      .screen-idle p { margin: 0 auto 17px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+      .secondary { border: 1px solid #42443a; border-radius: 6px; padding: 8px 12px; background: #20211d; color: #e9e8df; font-size: 11px; }
+      .secondary:hover { border-color: #747866; background: #262720; }
+      .screen-hud { position: absolute; top: 11px; left: 11px; display: none; align-items: center; gap: 7px; border: 1px solid #44463d; border-radius: 5px; padding: 5px 8px; background: #12130fdb; color: #e4e4db; font: 9px var(--mono); }
+      .screen-hud.visible { display: flex; }
+      .screen-hud .status-dot { width: 5px; height: 5px; }
+      .viewer-foot { display: flex; width: 100%; max-width: 840px; justify-content: space-between; padding: 10px 2px 0; color: var(--muted); font-size: 10px; }
+      .viewer-foot span:last-child { font-family: var(--mono); font-size: 9px; }
+      .conversation { display: flex; width: 100%; max-width: 840px; min-height: 132px; flex-direction: column; gap: 10px; justify-content: end; padding: 17px 0 12px; }
+      .message { max-width: 80%; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; background: var(--panel); font-size: 11px; }
+      .message.user { align-self: flex-end; border-color: #3d4530; background: #20251b; }
+      .message.assistant { align-self: flex-start; color: #cfcec4; }
+      .message small { display: block; margin-bottom: 3px; color: var(--muted); font: 9px var(--mono); }
+      .composer-wrap { width: 100%; max-width: 840px; }
+      .modes { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+      .modes-label { margin-right: 4px; color: var(--muted); font-size: 10px; }
+      .mode { border: 1px solid #30312b; border-radius: 5px; padding: 5px 9px; background: transparent; color: #a2a399; font-size: 10px; }
+      .mode[aria-pressed="true"] { border-color: #545d3c; background: #272c20; color: var(--lime); }
+      .mode-hint { margin-left: auto; color: var(--subtle); font-size: 9px; }
+      .composer { display: flex; align-items: end; gap: 10px; border: 1px solid #36372f; border-radius: 9px; padding: 10px; background: #191a16; }
+      .composer:focus-within { border-color: #62694a; }
+      .composer textarea { width: 100%; min-height: 38px; max-height: 100px; resize: vertical; border: 0; outline: 0; padding: 8px 3px; background: transparent; color: var(--text); font-size: 12px; }
+      .composer textarea::placeholder { color: #77796f; }
+      .icon-button { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border: 1px solid #3b3c34; border-radius: 6px; background: #22231e; color: #c7c8be; font-size: 14px; }
+      .icon-button:hover { border-color: #656954; color: white; }
+      .icon-button.recording { border-color: var(--orange); color: var(--orange); animation: pulse 1.2s infinite; }
+      .send { border-color: var(--lime); background: var(--lime); color: #171910; font-size: 16px; }
+      .send:hover { background: #e1f998; }
+      .disclaimer { margin: 7px 0 0; color: var(--subtle); text-align: center; font-size: 9px; }
+      .rightbar { padding: 24px 15px; border-left: 1px solid var(--line); }
+      .panel { margin-bottom: 22px; border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: var(--panel); }
+      .panel-title { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; color: #d7d6cc; font-size: 11px; font-weight: 600; }
+      .panel-title small { color: var(--muted); font: 9px var(--mono); font-weight: 400; }
+      .task-list { display: grid; gap: 6px; }
+      .task { border: 1px solid transparent; border-radius: 6px; padding: 9px; background: #20211d; color: #c1c2b8; text-align: left; font-size: 10px; line-height: 1.5; }
+      .task:hover { border-color: #414438; background: #25261f; color: white; }
+      .task span { display: block; margin-bottom: 3px; color: var(--lime); font: 9px var(--mono); }
+      .safety { display: flex; align-items: flex-start; gap: 9px; color: #b0b2a7; font-size: 10px; line-height: 1.65; }
+      .safety-icon { color: var(--lime); font-size: 13px; }
+      .shortcut { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 10px; }
+      kbd { border: 1px solid #3c3d35; border-radius: 4px; padding: 3px 6px; background: #22231f; color: #cfcec4; font: 9px var(--mono); }
+      .toast { position: fixed; right: 20px; bottom: 20px; z-index: 4; max-width: 360px; transform: translateY(10px); opacity: 0; pointer-events: none; border: 1px solid #4b4d40; border-radius: 7px; padding: 10px 14px; background: #20211d; color: var(--text); font-size: 11px; transition: .2s ease; }
+      .toast.show { transform: translateY(0); opacity: 1; }
+      @keyframes pulse { 50% { box-shadow: 0 0 14px #e48a6466; } }
+      @media (max-width: 1020px) {
+        .layout { grid-template-columns: 190px minmax(0, 1fr); }
+        .rightbar { display: none; }
+      }
+      @media (max-width: 650px) {
+        .app { grid-template-rows: 54px 1fr; }
+        .topbar { padding: 0 15px; }
+        .top-center { display: none; }
+        .top-actions { gap: 7px; }
+        .layout { display: block; min-height: calc(100vh - 54px); }
+        .sidebar { display: none; }
+        .workspace { min-height: calc(100vh - 54px); padding: 17px 14px 14px; }
+        .screen { min-height: 230px; flex-basis: 230px; }
+        .conversation { min-height: 115px; }
+        .mode-hint { display: none; }
+        .modes { flex-wrap: wrap; }
+        .message { max-width: 95%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Skydive, accueil"><span class="logo" aria-hidden="true">✳</span> SKYDIVE</a>
+        <div class="top-center"><span class="status-dot"></span> Assistant prêt <span style="color:var(--subtle)">·</span> Démo locale</div>
+        <div class="top-actions"><button type="button" id="settings" aria-label="Paramètres">⚙</button><span class="avatar" aria-label="Profil">R</span></div>
+      </header>
+
+      <div class="layout">
+        <aside class="sidebar" aria-label="Navigation">
+          <div class="side-label">Espace de travail</div>
+          <button class="side-button active" type="button"><span class="side-icon">◉</span>Nouvelle session</button>
+          <button class="side-button" type="button" data-toast="Les paramètres seront disponibles dans la version complète."><span class="side-icon">⚙</span>Paramètres</button>
+          <button class="side-button" type="button" data-toast="La sélection du modèle sera disponible dans la version complète."><span class="side-icon">✳</span>Modèle <span style="margin-left:auto;color:var(--muted)">Demo</span></button>
+          <div class="side-spacer"></div>
+          <div class="side-label">Récent</div>
+          <div class="history">
+            <button type="button" data-fill="Aide-moi à organiser ma journée">Organiser ma journée</button>
+            <button type="button" data-fill="Résume ce qui est affiché à l'écran">Résumer une page</button>
+            <button type="button" data-fill="Aide-moi à trouver les réglages">Trouver les réglages</button>
+          </div>
+          <div class="sidebar-bottom">
+            <div class="prototype-label"><span class="status-dot"></span> Prototype d'interface</div>
+            Les commandes sont simulées. Aucune action n'est envoyée à votre ordinateur.
+          </div>
+        </aside>
+
+        <main class="workspace">
+          <div class="workspace-head">
+            <div><div class="workspace-title">Nouvelle session</div><div class="workspace-subtitle">Parlez ou écrivez pour commencer</div></div>
+            <div class="window-controls" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <section class="screen" aria-label="Aperçu de l'écran">
+            <video id="screen-video" autoplay muted playsinline hidden></video>
+            <div class="screen-idle" id="screen-idle">
+              <div class="screen-glyph" aria-hidden="true">▣</div>
+              <h1>Votre écran, à portée de voix.</h1>
+              <p>Partagez une fenêtre ou un écran pour l'afficher ici. Le partage démarre uniquement lorsque vous l'autorisez.</p>
+              <button class="secondary" id="share-screen" type="button">Partager mon écran</button>
+            </div>
+            <div class="screen-hud" id="screen-hud"><span class="status-dot"></span> PARTAGE D'ÉCRAN ACTIF</div>
+          </section>
+          <div class="viewer-foot"><span id="viewer-caption">En attente de partage d'écran</span><span>APERÇU LOCAL</span></div>
+
+          <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversation">
+            <div class="message assistant"><small>SKYDIVE · DÉMO</small>Bonjour ! Dites-moi ce que vous aimeriez faire. Vous pouvez aussi partager votre écran pour me donner du contexte.</div>
+          </section>
+
+          <div class="composer-wrap">
+            <div class="modes" role="group" aria-label="Mode d'interaction">
+              <span class="modes-label">Mode</span>
+              <button class="mode" type="button" data-mode="Guide" aria-pressed="false">◌ Guide</button>
+              <button class="mode" type="button" data-mode="À blanc" aria-pressed="true">◉ À blanc</button>
+              <button class="mode" type="button" data-mode="Conduite" aria-pressed="false">↗ Conduite</button>
+              <span class="mode-hint" id="mode-hint">Prévisualise, sans agir</span>
+            </div>
+            <form class="composer" id="prompt-form">
+              <textarea id="prompt" rows="1" aria-label="Votre demande" placeholder="Que souhaitez-vous faire ?"></textarea>
+              <button class="icon-button" id="voice" type="button" aria-label="Dicter une demande" title="Dicter">◖</button>
+              <button class="icon-button send" type="submit" aria-label="Envoyer">↑</button>
+            </form>
+            <p class="disclaimer">Prototype Skydive — les demandes restent dans cette page et n'actionnent pas votre appareil.</p>
+          </div>
+        </main>
+
+        <aside class="rightbar" aria-label="Suggestions et sécurité">
+          <section class="panel">
+            <div class="panel-title">Essayez une demande <small>EXEMPLES</small></div>
+            <div class="task-list">
+              <button class="task" type="button" data-fill="Aide-moi à organiser ma journée"><span>01 · PLANIFIER</span>Aide-moi à organiser ma journée</button>
+              <button class="task" type="button" data-fill="Résume ce qui est affiché à l'écran"><span>02 · COMPRENDRE</span>Résume ce qui est affiché à l'écran</button>
+              <button class="task" type="button" data-fill="Aide-moi à trouver les réglages"><span>03 · EXPLORER</span>Aide-moi à trouver les réglages</button>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-title">À propos de cette démo</div>
+            <div class="safety"><span class="safety-icon">◇</span><span>Le partage d'écran est facultatif et révocable depuis le navigateur. Cette maquette ne lit pas le flux et n'envoie aucun clic ni frappe.</span></div>
+          </section>
+          <section class="panel">
+            <div class="panel-title">Raccourci</div>
+            <div class="shortcut"><span>Aller à la zone de saisie</span><span><kbd>Ctrl</kbd> + <kbd>Espace</kbd></span></div>
+          </section>
+        </aside>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      const promptInput = document.querySelector("#prompt");
+      const conversation = document.querySelector("#conversation");
+      const toast = document.querySelector("#toast");
+      let activeStream = null;
+      let toastTimer;
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
+      }
+
+      function addMessage(text, role) {
+        const message = document.createElement("div");
+        message.className = `message ${role}`;
+        const label = document.createElement("small");
+        label.textContent = role === "user" ? "VOUS" : "SKYDIVE · DÉMO";
+        message.append(label, document.createTextNode(text));
+        conversation.append(message);
+        message.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+
+      document.querySelector("#prompt-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const request = promptInput.value.trim();
+        if (!request) {
+          promptInput.focus();
+          return;
+        }
+        const selectedMode = document.querySelector('.mode[aria-pressed="true"]').dataset.mode;
+        addMessage(request, "user");
+        addMessage(`Demande reçue en mode « ${selectedMode} ». Ceci est une maquette interactive : aucune action réelle n'est effectuée sur votre ordinateur.`, "assistant");
+        promptInput.value = "";
+      });
+
+      document.querySelectorAll(".mode").forEach((button) => {
+        button.addEventListener("click", () => {
+          document.querySelectorAll(".mode").forEach((mode) => mode.setAttribute("aria-pressed", String(mode === button)));
+          const hints = { "Guide": "Explique, sans agir", "À blanc": "Prévisualise, sans agir", "Conduite": "Simulation — aucune action réelle" };
+          document.querySelector("#mode-hint").textContent = hints[button.dataset.mode];
+        });
+      });
+
+      document.querySelectorAll("[data-fill]").forEach((button) => {
+        button.addEventListener("click", () => {
+          promptInput.value = button.dataset.fill;
+          promptInput.focus();
+        });
+      });
+
+      document.querySelectorAll("[data-toast]").forEach((button) => {
+        button.addEventListener("click", () => showToast(button.dataset.toast));
+      });
+      document.querySelector("#settings").addEventListener("click", () => showToast("Les paramètres seront disponibles dans la version complète."));
+
+      document.querySelector("#share-screen").addEventListener("click", async () => {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          showToast("Le partage d'écran nécessite un navigateur compatible et une page servie en HTTPS ou sur localhost.");
+          return;
+        }
+        try {
+          activeStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          const video = document.querySelector("#screen-video");
+          video.srcObject = activeStream;
+          video.hidden = false;
+          document.querySelector("#screen-idle").hidden = true;
+          document.querySelector("#screen-hud").classList.add("visible");
+          document.querySelector("#viewer-caption").textContent = "Partage actif — utilisez les contrôles du navigateur pour l'arrêter";
+          activeStream.getVideoTracks()[0].addEventListener("ended", () => {
+            video.srcObject = null;
+            video.hidden = true;
+            document.querySelector("#screen-idle").hidden = false;
+            document.querySelector("#screen-hud").classList.remove("visible");
+            document.querySelector("#viewer-caption").textContent = "En attente de partage d'écran";
+            activeStream = null;
+          }, { once: true });
+        } catch (error) {
+          if (error.name === "NotAllowedError") showToast("Partage annulé. Votre écran n'a pas été partagé.");
+          else showToast("Impossible de démarrer le partage d'écran dans ce navigateur.");
+        }
+      });
+
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const voiceButton = document.querySelector("#voice");
+      if (SpeechRecognition) {
+        const recognition = new SpeechRecognition();
+        recognition.lang = "fr-FR";
+        recognition.interimResults = false;
+        recognition.onstart = () => voiceButton.classList.add("recording");
+        recognition.onend = () => voiceButton.classList.remove("recording");
+        recognition.onresult = (event) => {
+          promptInput.value = event.results[0][0].transcript;
+          promptInput.focus();
+        };
+        recognition.onerror = () => showToast("La dictée n'a pas pu démarrer. Vérifiez l'autorisation du microphone.");
+        voiceButton.addEventListener("click", () => {
+          try { recognition.start(); }
+          catch { showToast("La dictée est déjà en cours."); }
+        });
+      } else {
+        voiceButton.addEventListener("click", () => showToast("La dictée vocale n'est pas prise en charge par ce navigateur."));
+      }
+
+      document.addEventListener("keydown", (event) => {
+        if (event.ctrlKey && event.code === "Space") {
+          event.preventDefault();
+          promptInput.focus();
+        }
+      });
+
+      window.addEventListener("beforeunload", () => {
+        activeStream?.getTracks().forEach((track) => track.stop());
+      });
+    </script>
+  </body>
+</html>

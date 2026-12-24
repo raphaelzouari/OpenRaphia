@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="refresh" content="0; url=assistant.html">
+    <script>window.location.replace("assistant.html");</script>
+    <meta name="theme-color" content="#f5f3ec">
+    <meta name="description" content="Vivez votre premier saut en parachute avec Skydive. Baptêmes en tandem, équipe passionnée et vue inoubliable sur les Alpes.">
+    <title>Skydive — Le grand saut, en toute confiance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #20251f;
+        --muted: #696e65;
+        --paper: #f5f3ec;
+        --white: #fffefa;
+        --orange: #e3633c;
+        --green: #425849;
+        --line: #deddd4;
+        --serif: "Playfair Display", Georgia, serif;
+        --sans: "DM Sans", Arial, sans-serif;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+      a { color: inherit; text-decoration: none; }
+      button, input, select { font: inherit; }
+      button, a { -webkit-tap-highlight-color: transparent; }
+      .shell { width: min(1200px, calc(100% - 64px)); margin-inline: auto; }
+
+      .topline {
+        min-height: 38px; display: flex; align-items: center; justify-content: center;
+        background: var(--green); color: #f7f5ec; font-size: 11px; letter-spacing: .12em;
+        text-align: center; text-transform: uppercase;
+      }
+      .topline span { color: #e8a684; margin-inline: 6px; }
+      header { position: relative; z-index: 5; }
+      .nav { height: 84px; display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; letter-spacing: .13em; }
+      .brand-mark { width: 28px; height: 28px; display: grid; place-items: center; color: var(--orange); }
+      .brand-mark svg { width: 26px; }
+      .nav-links { display: flex; align-items: center; gap: 36px; font-size: 13px; color: #4c5048; }
+      .nav-links a:not(.button):hover { color: var(--orange); }
+      .button {
+        display: inline-flex; justify-content: center; align-items: center; gap: 10px;
+        min-height: 48px; padding: 0 22px; border: 1px solid var(--orange); border-radius: 3px;
+        background: var(--orange); color: white; font-size: 12px; font-weight: 700;
+        letter-spacing: .04em; transition: background .2s, color .2s, transform .2s;
+      }
+      .button:hover { transform: translateY(-2px); background: #c94e2c; border-color: #c94e2c; }
+      .button-outline { background: transparent; border-color: #abaea4; color: var(--ink); }
+      .button-outline:hover { background: var(--ink); border-color: var(--ink); color: white; }
+      .menu-toggle { display: none; border: 0; background: none; color: var(--ink); font-size: 25px; }
+
+      .hero { display: grid; min-height: 590px; grid-template-columns: 47% 53%; padding-bottom: 62px; }
+      .hero-copy { align-self: center; padding: 20px 54px 20px 0; }
+      .eyebrow { display: flex; align-items: center; gap: 10px; color: var(--orange); font-size: 10px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
+      .eyebrow::before { width: 25px; height: 1px; background: currentColor; content: ""; }
+      h1, h2, h3, p { margin-top: 0; }
+      h1 { max-width: 510px; margin: 24px 0 20px; font: 500 clamp(48px, 5vw, 70px)/1.04 var(--serif); letter-spacing: -.045em; }
+      h1 em { color: var(--orange); font-weight: 500; }
+      .hero-copy > p { max-width: 395px; margin-bottom: 30px; color: var(--muted); font-size: 14px; line-height: 1.85; }
+      .hero-actions { display: flex; align-items: center; gap: 22px; }
+      .play-link { display: inline-flex; align-items: center; gap: 9px; font-size: 11px; font-weight: 600; }
+      .play-icon { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-size: 10px; }
+      .hero-visual { position: relative; min-height: 510px; margin: 0 0 0 10px; }
+      .hero-image {
+        position: absolute; inset: 0 0 30px 22px; overflow: hidden; border-radius: 2px;
+        background: #a6c1ca url("https://images.unsplash.com/photo-1504198322253-cfa87a0ff25f?auto=format&fit=crop&w=1500&q=85") center 48%/cover no-repeat;
+      }
+      .hero-image::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgb(22 38 47 / 30%)); content: ""; }
+      .image-note { position: absolute; right: 28px; bottom: 55px; z-index: 1; color: white; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
+      .image-note span { display: block; margin-top: 5px; font-family: var(--serif); font-size: 19px; letter-spacing: 0; text-transform: none; }
+      .hero-stamp {
+        position: absolute; z-index: 2; left: -2px; bottom: 4px; width: 158px; min-height: 132px;
+        display: flex; flex-direction: column; justify-content: center; padding: 22px;
+        background: var(--white); box-shadow: 0 12px 35px rgb(35 42 35 / 8%);
+      }
+      .hero-stamp strong { font: 600 34px/1 var(--serif); }
+      .hero-stamp span { margin-top: 7px; color: var(--muted); font-size: 10px; line-height: 1.5; }
+      .hero-stamp .stars { margin: 0 0 8px; color: var(--orange); font-size: 11px; letter-spacing: .12em; }
+      .hero-counter { position: absolute; top: 18px; right: -31px; writing-mode: vertical-rl; color: var(--muted); font-size: 9px; letter-spacing: .16em; }
+
+      .trust { border-block: 1px solid var(--line); }
+      .trust-inner { display: grid; grid-template-columns: 1.25fr repeat(3, 1fr); align-items: center; min-height: 112px; }
+      .trust-intro { max-width: 170px; color: var(--muted); font: 500 16px/1.35 var(--serif); }
+      .trust-item { display: flex; align-items: center; gap: 12px; padding-left: 23px; border-left: 1px solid var(--line); }
+      .trust-icon { color: var(--orange); font-size: 21px; }
+      .trust-item strong, .trust-item small { display: block; }
+      .trust-item strong { font-size: 11px; }
+      .trust-item small { margin-top: 4px; color: var(--muted); font-size: 10px; }
+
+      section.content-section { padding: 100px 0; }
+      .section-heading { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 35px; }
+      .section-heading h2 { max-width: 475px; margin: 16px 0 0; font: 500 clamp(35px, 4vw, 49px)/1.12 var(--serif); letter-spacing: -.035em; }
+      .section-heading p { max-width: 310px; margin: 0 0 4px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+      .experience { background: var(--white); }
+      .experience-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .experience-card { position: relative; min-height: 350px; overflow: hidden; background: #667b75; color: white; }
+      .experience-card img { position: absolute; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+      .experience-card:hover img { transform: scale(1.04); }
+      .experience-card::after { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, rgb(17 29 27 / 78%)); content: ""; }
+      .card-content { position: absolute; z-index: 1; right: 23px; bottom: 22px; left: 23px; }
+      .card-content .tag { display: inline-block; margin-bottom: 10px; color: #f3b395; font-size: 9px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+      .card-content h3 { margin-bottom: 7px; font: 500 25px var(--serif); }
+      .card-content p { margin-bottom: 16px; color: rgb(255 255 255 / 82%); font-size: 11px; }
+      .card-bottom { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgb(255 255 255 / 35%); padding-top: 13px; font-size: 11px; }
+      .card-bottom strong { font-size: 15px; }
+
+      .story-grid { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 85px; }
+      .story-image { position: relative; min-height: 440px; background: #829a91 url("https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=1100&q=85") center/cover no-repeat; }
+      .story-image::after { position: absolute; right: -15px; bottom: -15px; width: 60%; height: 65%; border: 1px solid var(--orange); content: ""; z-index: -1; }
+      .story-copy h2 { max-width: 430px; margin: 17px 0; font: 500 45px/1.1 var(--serif); letter-spacing: -.035em; }
+      .story-copy > p { max-width: 420px; color: var(--muted); font-size: 12px; line-height: 1.9; }
+      .story-list { display: grid; gap: 14px; margin: 25px 0 29px; padding: 0; list-style: none; }
+      .story-list li { display: flex; align-items: center; gap: 12px; font-size: 11px; }
+      .check { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 50%; background: #e6ebe4; color: var(--green); font-size: 11px; }
+
+      .booking { background: #e9ece5; }
+      .booking-panel { display: grid; grid-template-columns: 1fr 1.15fr; gap: 55px; align-items: center; padding: 48px 54px; background: var(--white); }
+      .booking-panel h2 { margin: 15px 0 10px; font: 500 39px/1.12 var(--serif); letter-spacing: -.03em; }
+      .booking-panel p { max-width: 300px; color: var(--muted); font-size: 12px; line-height: 1.8; }
+      .booking-form { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+      .field { display: grid; gap: 7px; }
+      .field label { font-size: 10px; font-weight: 600; }
+      .field input, .field select { width: 100%; height: 45px; padding: 0 12px; border: 1px solid var(--line); border-radius: 2px; background: white; color: var(--ink); font-size: 11px; }
+      .field input:focus, .field select:focus { outline: 2px solid rgb(227 99 60 / 35%); border-color: var(--orange); }
+      .booking-form .button { align-self: end; height: 45px; min-height: 45px; }
+      .form-message { grid-column: 1 / -1; min-height: 16px; margin: 0; color: var(--green); font-size: 11px; }
+
+      footer { padding: 37px 0; background: #283b31; color: #f5f3ec; }
+      .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+      .footer-note { color: #c2c9c0; font-size: 10px; }
+      .footer-links { display: flex; gap: 22px; color: #e0e3dc; font-size: 10px; }
+      .footer-links a:hover { color: #f3a17e; }
+
+      @media (max-width: 850px) {
+        .shell { width: min(100% - 40px, 680px); }
+        .nav { height: 70px; }
+        .menu-toggle { display: block; }
+        .nav-links { display: none; position: absolute; top: 65px; right: 20px; left: 20px; align-items: stretch; flex-direction: column; gap: 0; padding: 12px 20px; background: var(--white); box-shadow: 0 12px 25px rgb(30 40 30 / 10%); }
+        .nav-links.open { display: flex; }
+        .nav-links a:not(.button) { padding: 12px 0; }
+        .nav-links .button { margin: 8px 0; }
+        .hero { min-height: auto; grid-template-columns: 1fr; padding: 34px 0 50px; }
+        .hero-copy { padding: 0 0 34px; }
+        h1 { max-width: 600px; font-size: clamp(49px, 9vw, 68px); }
+        .hero-visual { min-height: 420px; margin: 0 0 0 8px; }
+        .trust-inner { grid-template-columns: repeat(2, 1fr); gap: 20px 10px; padding-block: 24px; }
+        .trust-intro { max-width: none; }
+        .trust-item { min-height: 44px; }
+        section.content-section { padding: 75px 0; }
+        .story-grid { gap: 42px; }
+        .story-copy h2 { font-size: 38px; }
+        .booking-panel { gap: 30px; padding: 35px 30px; }
+      }
+      @media (max-width: 600px) {
+        .shell { width: calc(100% - 36px); }
+        .topline { padding-inline: 12px; font-size: 9px; }
+        .hero { padding-top: 28px; }
+        .hero-copy > p { font-size: 13px; }
+        .hero-actions { gap: 14px; }
+        .hero-actions .button { padding-inline: 14px; }
+        .hero-visual { min-height: 335px; }
+        .hero-image { inset: 0 0 22px 15px; }
+        .hero-stamp { width: 130px; min-height: 108px; padding: 16px; }
+        .hero-stamp strong { font-size: 29px; }
+        .hero-counter { right: -15px; font-size: 8px; }
+        .trust-inner { gap: 18px 4px; }
+        .trust-item { gap: 8px; padding-left: 10px; }
+        .trust-intro { font-size: 14px; }
+        .trust-item strong { font-size: 10px; }
+        .trust-item small { font-size: 9px; }
+        .section-heading { align-items: start; flex-direction: column; gap: 14px; }
+        .section-heading p { max-width: 400px; }
+        .experience-grid { grid-template-columns: 1fr; }
+        .experience-card { min-height: 310px; }
+        .story-grid { grid-template-columns: 1fr; gap: 38px; }
+        .story-image { min-height: 320px; margin-right: 8px; }
+        .story-copy h2 { font-size: 39px; }
+        .booking-panel { grid-template-columns: 1fr; gap: 20px; padding: 29px 20px; }
+        .booking-panel h2 { font-size: 35px; }
+        .booking-form { grid-template-columns: 1fr; }
+        .footer-inner { align-items: start; flex-direction: column; }
+        .footer-links { flex-wrap: wrap; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="topline">Saison 2025 ouverte <span>✳</span> Offrez un saut, offrez un souvenir</div>
+    <header>
+      <nav class="nav shell" aria-label="Navigation principale">
+        <a class="brand" href="#" aria-label="Skydive, accueil">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none"><path d="M4 20c3-8 7-12 12-12s9 4 12 12M8 20c2-5 5-8 8-8s6 3 8 8M12 20c1-2 2-4 4-4s3 2 4 4M16 16v10m-5-1h10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </span>
+          SKYDIVE
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false">☰</button>
+        <div class="nav-links">
+          <a href="#experience">Nos expériences</a>
+          <a href="#histoire">Le centre</a>
+          <a href="#reservation">Infos pratiques</a>
+          <a class="button" href="#reservation">Réserver un saut <span aria-hidden="true">↗</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <div class="shell">
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow">Le ciel n'attend que vous</div>
+            <h1 id="hero-title">Et si vous preniez <em>de la hauteur&nbsp;?</em></h1>
+            <p>Un grand bol d'air, une vue à couper le souffle, et ce petit moment où tout devient possible. Votre première fois dans les airs commence ici.</p>
+            <div class="hero-actions">
+              <a class="button" href="#reservation">Je réserve mon saut <span aria-hidden="true">↗</span></a>
+              <a class="play-link" href="#experience"><span class="play-icon" aria-hidden="true">▶</span> Découvrir l'expérience</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-label="Un saut en parachute au-dessus des montagnes">
+            <div class="hero-image" role="img" aria-label="Panorama aérien de montagne"></div>
+            <div class="image-note">À 4 000 mètres <span>Le monde autrement.</span></div>
+            <div class="hero-stamp"><span class="stars" aria-label="5 étoiles">★★★★★</span><strong>4,9/5</strong><span>La note de nos<br>aventuriers</span></div>
+            <div class="hero-counter">45° 55' 12.8" N &nbsp;·&nbsp; 6° 52' 48.1" E</div>
+          </div>
+        </section>
+      </div>
+
+      <section class="trust" aria-label="Nos engagements">
+        <div class="trust-inner shell">
+          <div class="trust-intro">Le grand saut, avec les bonnes personnes.</div>
+          <div class="trust-item"><span class="trust-icon" aria-hidden="true">✳</span><div><strong>Diplômés d'État</strong><small>Une équipe aux petits soins</small></div></div>
+          <div class="trust-item"><span class="trust-icon" aria-hidden="true">⌁</span><div><strong>Depuis 1998</strong><small>Plus de 25 ans d'expérience</small></div></div>
+          <div class="trust-item"><span class="trust-icon" aria-hidden="true">♡</span><div><strong>100 % sensations</strong><small>Des souvenirs pour longtemps</small></div></div>
+        </div>
+      </section>
+
+      <section class="content-section experience" id="experience">
+        <div class="shell">
+          <div class="section-heading">
+            <div><div class="eyebrow">Choisissez votre aventure</div><h2>Un saut qui vous ressemble.</h2></div>
+            <p>Premier saut ou envie de partager l'expérience ? On s'occupe de tout, vous n'avez qu'à profiter.</p>
+          </div>
+          <div class="experience-grid">
+            <article class="experience-card">
+              <img src="https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=900&q=80" alt="Parachutiste en chute libre dans le ciel" loading="lazy">
+              <div class="card-content"><span class="tag">Votre première fois</span><h3>Saut en tandem</h3><p>Attaché à un moniteur, libre de savourer chaque seconde.</p><div class="card-bottom"><span>À partir de <strong>279 €</strong></span><a href="#reservation" aria-label="Réserver un saut en tandem">↗</a></div></div>
+            </article>
+            <article class="experience-card">
+              <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80" alt="Vue aérienne de montagnes baignées de lumière" loading="lazy">
+              <div class="card-content"><span class="tag">Le souvenir en plus</span><h3>Saut & vidéo</h3><p>Revivez l'aventure et partagez-la avec ceux que vous aimez.</p><div class="card-bottom"><span>À partir de <strong>339 €</strong></span><a href="#reservation" aria-label="Réserver un saut avec vidéo">↗</a></div></div>
+            </article>
+            <article class="experience-card">
+              <img src="https://images.unsplash.com/photo-1532635241-17e820acc59f?auto=format&fit=crop&w=900&q=80" alt="Deux personnes profitent d'un moment en plein air" loading="lazy">
+              <div class="card-content"><span class="tag">À partager</span><h3>Le saut duo</h3><p>Deux départs, la même journée, et une histoire à raconter.</p><div class="card-bottom"><span>À partir de <strong>529 €</strong></span><a href="#reservation" aria-label="Réserver deux sauts">↗</a></div></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section" id="histoire">
+        <div class="story-grid shell">
+          <div class="story-image" role="img" aria-label="Paysage de montagne vu du ciel"></div>
+          <div class="story-copy">
+            <div class="eyebrow">Un peu de nous</div>
+            <h2>Le ciel est plus beau quand on le partage.</h2>
+            <p>Installés au cœur des Alpes, nous accueillons depuis 1998 celles et ceux qui rêvent de découvrir le monde d'en haut. Pas besoin d'être un héros : juste d'avoir envie.</p>
+            <ul class="story-list">
+              <li><span class="check" aria-hidden="true">✓</span>Un briefing simple et rassurant avant le départ</li>
+              <li><span class="check" aria-hidden="true">✓</span>Du matériel contrôlé et certifié</li>
+              <li><span class="check" aria-hidden="true">✓</span>Un panorama alpin dont on se souvient</li>
+            </ul>
+            <a class="button button-outline" href="#reservation">Rencontrer l'équipe <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="content-section booking" id="reservation">
+        <div class="booking-panel shell">
+          <div>
+            <div class="eyebrow">À vous de jouer</div>
+            <h2>Prêt à voir le monde d'en haut&nbsp;?</h2>
+            <p>Laissez-nous vos coordonnées, notre équipe vous rappelle pour préparer votre aventure.</p>
+          </div>
+          <form class="booking-form">
+            <div class="field"><label for="name">Votre prénom</label><input id="name" name="name" autocomplete="given-name" placeholder="Camille" required></div>
+            <div class="field"><label for="email">Votre e-mail</label><input id="email" name="email" type="email" autocomplete="email" placeholder="camille@exemple.fr" required></div>
+            <div class="field"><label for="jump">L'expérience qui vous tente</label><select id="jump" name="jump"><option>Saut en tandem</option><option>Saut & vidéo</option><option>Le saut duo</option></select></div>
+            <div class="field"><label for="date">Quand souhaitez-vous sauter ?</label><input id="date" name="date" type="date"></div>
+            <button class="button" type="submit">Être recontacté <span aria-hidden="true">↗</span></button>
+            <p class="form-message" aria-live="polite"></p>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner shell">
+        <a class="brand" href="#" aria-label="Skydive, retour en haut"><span class="brand-mark" aria-hidden="true">⌁</span> SKYDIVE</a>
+        <span class="footer-note">Les pieds sur terre, la tête dans les nuages.</span>
+        <div class="footer-links"><a href="#experience">Les sauts</a><a href="#histoire">Notre équipe</a><a href="#reservation">Nous contacter</a></div>
+      </div>
+    </footer>
+    <script>
+      const menuToggle = document.querySelector(".menu-toggle");
+      const navLinks = document.querySelector(".nav-links");
+      menuToggle.addEventListener("click", () => {
+        const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+        menuToggle.setAttribute("aria-expanded", String(!isOpen));
+        menuToggle.setAttribute("aria-label", isOpen ? "Ouvrir le menu" : "Fermer le menu");
+        navLinks.classList.toggle("open", !isOpen);
+      });
+      navLinks.addEventListener("click", (event) => {
+        if (event.target.closest("a")) {
+          navLinks.classList.remove("open");
+          menuToggle.setAttribute("aria-expanded", "false");
+          menuToggle.setAttribute("aria-label", "Ouvrir le menu");
+        }
+      });
+      document.querySelector(".booking-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const name = new FormData(event.currentTarget).get("name").trim();
+        document.querySelector(".form-message").textContent = `Merci ${name} ! Notre équipe vous recontactera très bientôt.`;
+        event.currentTarget.reset();
+      });
+    </script>
+  </body>
+</html>

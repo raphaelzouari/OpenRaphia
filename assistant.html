@@ -1,0 +1,1240 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#060b18">
+    <meta name="description" content="Raphia, votre assistant personnel activable à la voix.">
+    <title>Raphia — Assistant personnel</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171815'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-size='22' fill='%23d4f176'%3E%E2%9C%B3%3C/text%3E%3C/svg%3E">
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #10110f;
+        --panel: #171815;
+        --raised: #1e1f1b;
+        --line: #2b2c26;
+        --text: #f1f0e8;
+        --muted: #96978c;
+        --dim: #66685e;
+        --lime: #d4f176;
+        --lime-weak: #292f20;
+        --red: #ef806d;
+        --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      * { box-sizing: border-box; }
+      body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--bg); color: var(--text); font: 13px/1.55 var(--sans); }
+      button, input, textarea, select { color: inherit; font: inherit; }
+      button { cursor: pointer; }
+      a { color: var(--lime); }
+      .app { min-height: 100vh; }
+      .topbar { position: sticky; top: 0; z-index: 4; display: flex; height: 60px; align-items: center; justify-content: space-between; padding: 0 24px; border-bottom: 1px solid var(--line); background: #141512; }
+      .brand { display: flex; align-items: center; gap: 10px; color: var(--text); font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+      .logo { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #4d543b; border-radius: 8px; color: var(--lime); font-size: 16px; }
+      .top-status { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
+      .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #77796c; }
+      .status-dot.on { background: var(--lime); box-shadow: 0 0 13px #d4f17670; }
+      .top-actions { display: flex; align-items: center; gap: 10px; }
+      .top-actions button { border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px; background: var(--panel); color: var(--muted); font-size: 10px; }
+      .layout { display: grid; min-height: calc(100vh - 60px); grid-template-columns: 280px minmax(0, 1fr); }
+      .sidebar { display: flex; flex-direction: column; gap: 17px; padding: 20px 15px; border-right: 1px solid var(--line); background: #131411; }
+      .side-title { margin: 0 0 9px; color: var(--dim); font: 9px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+      .voice-card, .side-card { border: 1px solid var(--line); border-radius: 9px; padding: 13px; background: var(--panel); }
+      .wake-title { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 600; }
+      .wake-word { color: var(--lime); font: 11px var(--mono); }
+      .wake-help { margin: 8px 0 13px; color: var(--muted); font-size: 10px; line-height: 1.65; }
+      .primary, .secondary { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 7px; border: 1px solid transparent; border-radius: 6px; padding: 0 12px; font-size: 10px; font-weight: 600; transition: .18s ease; }
+      .primary { background: var(--lime); color: #1a1d14; }
+      .primary:hover { background: #e5ff9d; transform: translateY(-1px); }
+      .secondary { border-color: #3a3b33; background: #22231f; color: #dbdacf; }
+      .secondary:hover { border-color: #656954; background: #272820; }
+      .full { width: 100%; }
+      .voice-note { min-height: 15px; margin: 9px 0 0; color: var(--dim); font-size: 9px; }
+      .side-card label { display: block; margin-bottom: 6px; color: #d4d3c9; font-size: 10px; font-weight: 600; }
+      .side-card input, .side-card select { width: 100%; min-height: 35px; border: 1px solid #36372f; border-radius: 5px; padding: 0 9px; outline: none; background: #11120f; font-size: 10px; }
+      .side-card input:focus, .side-card select:focus, textarea:focus { border-color: #70774e; }
+      .key-row { display: flex; gap: 6px; }
+      .key-row input { min-width: 0; }
+      .key-row button { flex: 0 0 auto; }
+      .fine-print { margin: 8px 0 0; color: var(--dim); font-size: 9px; line-height: 1.55; }
+      .capability-list { display: grid; gap: 8px; color: #b8b9ae; font-size: 10px; }
+      .capability-list div { display: flex; gap: 8px; align-items: center; }
+      .capability-list span { color: var(--lime); }
+      .notes { display: grid; gap: 7px; max-height: 125px; overflow: auto; margin: 0; padding: 0; list-style: none; }
+      .notes li { border-left: 2px solid #687746; padding: 2px 0 2px 8px; color: #c7c7bb; font-size: 10px; overflow-wrap: anywhere; }
+      .notes-empty { color: var(--dim); font-size: 10px; }
+      .clear-notes { margin-top: 9px; border: 0; padding: 0; background: none; color: var(--dim); font-size: 9px; text-decoration: underline; }
+      .sidebar-foot { margin-top: auto; color: var(--dim); font-size: 9px; line-height: 1.65; }
+      .main { display: flex; min-width: 0; min-height: calc(100vh - 60px); flex-direction: column; align-items: center; padding: 28px clamp(18px, 5vw, 70px) 20px; }
+      .main-head { display: flex; width: 100%; max-width: 840px; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+      .main-title { font-size: 12px; font-weight: 600; }
+      .main-subtitle { margin-top: 2px; color: var(--muted); font-size: 10px; }
+      .model-pill { border: 1px solid #36372f; border-radius: 5px; padding: 5px 8px; color: var(--muted); font: 9px var(--mono); }
+      .conversation { display: flex; width: 100%; max-width: 840px; flex: 1; flex-direction: column; gap: 13px; padding: 10px 0 24px; }
+      .welcome { width: 100%; max-width: 630px; margin: auto; padding: 20px 0 35px; text-align: center; }
+      .orb { position: relative; display: grid; width: 74px; height: 74px; margin: 0 auto 21px; place-items: center; border: 1px solid #424a34; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #3b472a, #1a1d16 70%); color: var(--lime); font-size: 28px; box-shadow: 0 0 42px #d4f17613; }
+      .orb::before, .orb::after { position: absolute; inset: -7px; border: 1px solid #43493670; border-radius: 50%; content: ""; }
+      .orb::after { inset: -14px; border-color: #35392d50; }
+      .orb.listening { animation: listening 2s infinite; }
+      .orb.listening::before { border-color: #d4f1769c; }
+      @keyframes listening { 50% { box-shadow: 0 0 55px #d4f1763a; } }
+      .welcome h1 { margin: 0 0 7px; font-size: clamp(25px, 3vw, 34px); font-weight: 500; letter-spacing: -.04em; }
+      .welcome > p { margin: 0 auto 21px; color: var(--muted); font-size: 11px; }
+      .suggestions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; text-align: left; }
+      .suggestion { min-height: 62px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; background: #181915; color: #c9c9be; text-align: left; font-size: 10px; }
+      .suggestion:hover { border-color: #555b43; background: #1d1f19; }
+      .suggestion strong { display: block; margin-bottom: 2px; color: var(--text); font-size: 10px; font-weight: 600; }
+      .message { max-width: min(720px, 90%); border: 1px solid var(--line); border-radius: 9px; padding: 11px 14px; background: var(--panel); font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+      .message.user { align-self: flex-end; border-color: #424b31; background: #20251b; }
+      .message.assistant { align-self: flex-start; color: #d4d3c9; }
+      .message-label { display: block; margin-bottom: 4px; color: var(--muted); font: 9px var(--mono); letter-spacing: .05em; }
+      .message a { color: var(--lime); text-decoration: underline; text-underline-offset: 2px; }
+      .thinking { color: var(--muted); font-style: italic; }
+      .timer-strip { display: none; width: 100%; max-width: 840px; align-items: center; justify-content: space-between; margin-bottom: 9px; border: 1px solid #37392e; border-radius: 7px; padding: 8px 11px; background: #191a16; color: #c9c9be; font-size: 10px; }
+      .timer-strip.visible { display: flex; }
+      .timer-strip strong { color: var(--lime); font: 10px var(--mono); }
+      .composer-wrap { width: 100%; max-width: 840px; }
+      .composer { display: flex; align-items: end; gap: 8px; border: 1px solid #3a3b33; border-radius: 9px; padding: 9px; background: #191a16; }
+      .composer:focus-within { border-color: #62694a; }
+      .composer textarea { width: 100%; min-height: 38px; max-height: 130px; resize: vertical; border: 1px solid transparent; border-radius: 5px; padding: 8px 7px; outline: none; background: transparent; font-size: 11px; }
+      .composer textarea::placeholder { color: #76786e; }
+      .icon-btn { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border: 1px solid #3b3c34; border-radius: 6px; background: #23241f; color: #c4c5ba; font-size: 14px; }
+      .icon-btn:hover { border-color: #686c54; color: white; }
+      .icon-btn.active { border-color: var(--red); color: var(--red); }
+      .send { border-color: var(--lime); background: var(--lime); color: #171910; font-size: 17px; }
+      .send:hover { background: #e4ff9a; }
+      .composer-hint { display: flex; justify-content: space-between; margin: 6px 2px 0; color: var(--dim); font-size: 9px; }
+      .screen-preview { display: none; width: 100%; max-width: 840px; margin-bottom: 12px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #080908; }
+      .screen-preview.visible { display: block; }
+      .screen-preview video { display: block; width: 100%; max-height: 190px; object-fit: contain; }
+      .screen-label { display: flex; justify-content: space-between; padding: 6px 10px; color: var(--muted); font-size: 9px; }
+      .toast { position: fixed; right: 18px; bottom: 18px; z-index: 8; max-width: min(400px, calc(100vw - 36px)); transform: translateY(10px); opacity: 0; pointer-events: none; border: 1px solid #4a4d3b; border-radius: 7px; padding: 10px 14px; background: #20211d; color: var(--text); font-size: 10px; transition: .18s ease; }
+      .toast.show { transform: translateY(0); opacity: 1; }
+      .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: none; place-items: center; padding: 18px; background: #0009; }
+      .modal-backdrop.open { display: grid; }
+      .modal { width: min(520px, 100%); max-height: min(88vh, 760px); overflow: auto; border: 1px solid #3c3d35; border-radius: 10px; padding: 20px; background: #1b1c18; box-shadow: 0 25px 90px #0008; }
+      .modal h2 { margin: 0 0 6px; font-size: 16px; }
+      .modal p { color: var(--muted); font-size: 10px; line-height: 1.65; }
+      .modal input { width: 100%; min-height: 38px; margin: 4px 0 12px; border: 1px solid #414239; border-radius: 5px; padding: 0 10px; background: #11120f; font-size: 11px; }
+      .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+      .quiz-modal { width: min(550px, 100%); }
+      .quiz-progress { display: flex; justify-content: space-between; margin-bottom: 14px; color: var(--lime); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+      .quiz-step[hidden] { display: none; }
+      .quiz-step h2 { margin-bottom: 8px; font-size: 21px; font-weight: 500; }
+      .quiz-step > p { margin-bottom: 16px; }
+      .quiz-field { display: block; margin: 12px 0; color: #d4d3c9; font-size: 10px; font-weight: 600; }
+      .quiz-field input, .quiz-field select, .quiz-field textarea { display: block; width: 100%; min-height: 38px; margin-top: 6px; border: 1px solid #414239; border-radius: 5px; padding: 8px 10px; background: #11120f; color: var(--text); font: 11px var(--sans); }
+      .quiz-field textarea { min-height: 68px; resize: vertical; }
+      .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 12px 0; }
+      .quiz-option { display: flex; align-items: center; gap: 8px; border: 1px solid #34362e; border-radius: 5px; padding: 9px; color: #d0d0c5; font-size: 10px; }
+      .quiz-option input { width: 14px; min-height: 14px; margin: 0; accent-color: var(--lime); }
+      .quiz-consent { display: flex; align-items: flex-start; gap: 9px; margin: 16px 0; border: 1px solid #434638; border-radius: 6px; padding: 11px; background: #22241c; color: #d4d3c9; font-size: 10px; line-height: 1.6; }
+      .quiz-consent input { width: 15px; min-height: 15px; flex: 0 0 auto; margin: 2px 0 0; accent-color: var(--lime); }
+      .quiz-summary { margin: 10px 0 14px; border: 1px solid #36372f; border-radius: 6px; padding: 12px; background: #141511; color: #c7c8bd; font-size: 10px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .quiz-actions { justify-content: space-between; margin-top: 16px; }
+      .quiz-actions .skip { margin-right: auto; }
+      .profile-summary { margin: 7px 0; color: var(--muted); font-size: 9px; line-height: 1.6; }
+      .settings-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+      .danger-link { border: 0; background: none; color: var(--red); font-size: 9px; text-decoration: underline; }
+      @media (max-width: 850px) {
+        .layout { grid-template-columns: 230px minmax(0, 1fr); }
+        .sidebar { padding: 16px 11px; }
+        .topbar { padding-inline: 16px; }
+        .main { padding-inline: 24px; }
+      }
+      @media (max-width: 650px) {
+        .topbar { height: 54px; padding-inline: 12px; }
+        .top-status { display: none; }
+        .layout { display: flex; min-height: calc(100vh - 54px); flex-direction: column; }
+        .sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+        .voice-card { grid-row: span 2; }
+        .side-card { padding: 10px; }
+        .capability-card, .notes-card, .sidebar-foot { display: none; }
+        .wake-help { margin: 6px 0 9px; }
+        .main { min-height: 580px; flex: 1; padding: 14px 12px 12px; }
+        .main-head { margin-bottom: 8px; }
+        .welcome { padding-bottom: 20px; }
+        .orb { width: 60px; height: 60px; margin-bottom: 17px; font-size: 23px; }
+        .suggestions { grid-template-columns: 1fr; }
+        .suggestion { min-height: 48px; }
+        .composer-hint { font-size: 8px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+    </style>
+    <link rel="stylesheet" href="raphia-dashboard.css">
+  </head>
+  <body>
+    <div class="dashboard-shell">
+      <header class="dashboard-header">
+        <a class="dashboard-brand" href="#home" aria-label="Raphia, accueil">
+          <svg class="dashboard-brand-mark" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" stroke="currentColor" stroke-opacity=".62"/>
+            <path d="M24 37V18m0 9c-8 0-12-5-12-12 8 0 12 4 12 12Zm0-4c0-8 4-12 12-12 0 8-4 12-12 12Zm-9 11c2-5 5-8 9-8s7 3 9 8M24 18c-3-4-3-8 0-12 3 4 3 8 0 12Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span><span class="dashboard-brand-name">RAPHIA</span><span class="dashboard-brand-caption">Votre présence au quotidien</span></span>
+        </a>
+        <nav class="dashboard-nav" aria-label="Navigation principale">
+          <a href="#home" aria-current="page">Accueil</a>
+          <a href="#day-panel">Journée</a>
+          <a href="#now-playing">Musique</a>
+          <a href="#shortcuts-panel">Maison</a>
+          <a href="#schedule-panel">Calendrier</a>
+          <a href="#notes-panel">Notes</a>
+        </nav>
+        <div class="dashboard-meta">
+          <span class="online-pill"><span class="online-dot" id="status-dot"></span><span id="status-label">En ligne</span></span>
+          <div class="clock-block"><div class="clock-time" id="clock-time">--:--</div><div class="clock-date" id="clock-date">Paris</div></div>
+          <div class="city-block"><span aria-hidden="true">⌖</span><span><strong id="city-name">Paris</strong>France</span></div>
+          <button class="composer-button header-settings" id="settings-button" type="button" aria-label="Ouvrir les réglages" title="Réglages">⚙</button>
+        </div>
+      </header>
+
+      <div class="dashboard-grid">
+        <aside class="dashboard-left" aria-label="Ma journée et raccourcis">
+          <section class="glass-panel day-panel" id="day-panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Ma journée</h2><p class="panel-subtitle" id="day-date">Aujourd'hui</p></div><span class="panel-title" aria-hidden="true">✓</span></div>
+            <div class="panel-rule"></div>
+            <ul class="day-list" id="day-list"></ul>
+            <div class="day-progress"><div class="progress-track"><div class="progress-value" id="day-progress-value"></div></div><span id="day-progress-text">0 tâche terminée</span></div>
+          </section>
+
+          <section class="glass-panel shortcut-panel" id="shortcuts-panel">
+            <div class="panel-heading"><h2 class="panel-title">Raccourcis</h2></div>
+            <div class="shortcut-grid" id="shortcut-grid"></div>
+          </section>
+
+          <section class="glass-panel weather-panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Météo à Paris</h2><p class="panel-subtitle">Aujourd'hui · données d'exemple</p></div></div>
+            <div class="weather-now"><div><div class="weather-temp" id="weather-temperature"></div><div class="weather-summary" id="weather-summary"></div></div><span class="weather-icon" id="weather-icon" aria-hidden="true"></span></div>
+            <div class="weather-meta"><span id="weather-range"></span><span id="weather-humidity"></span><span id="weather-wind"></span></div>
+          </section>
+        </aside>
+
+        <main class="dashboard-center" id="home" data-state="idle">
+          <div class="orb-stage" id="orb" data-state="idle" role="img" aria-label="Orbe de Raphia, au repos">
+            <span class="orb-aura"></span>
+            <span class="orb-ring orb-ring--outer"></span>
+            <span class="orb-ring orb-ring--middle"></span>
+            <span class="orb-ring orb-ring--inner"></span>
+            <span class="orb-ring orb-ring--fine"></span>
+            <span class="orb-core"><svg class="orb-symbol" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 39V20m0 10c-9 0-14-6-14-15 9 0 14 5 14 15Zm0-5c0-9 5-14 14-14 0 9-5 14-14 14Zm-10 15c2-6 6-10 10-10s8 4 10 10M24 20c-3-4-3-9 0-14 3 5 3 10 0 14Z" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="assistant-identity">
+            <div class="assistant-name">Raphia</div>
+            <p class="salutation" id="salutation">Bonjour</p>
+            <p class="welcome" id="welcome">Comment puis-je t'aider aujourd'hui ?</p>
+          </div>
+          <div class="assistant-state" id="assistant-state" role="status" aria-live="polite">Je suis là, à ton rythme.</div>
+          <div class="waveform" id="waveform" role="img" aria-label="Onde vocale au repos"></div>
+
+          <div class="screen-preview" id="screen-preview">
+            <video id="screen-video" autoplay muted playsinline></video>
+            <div class="screen-label"><span>Aperçu privé de ton écran</span><button class="clear-notes" id="stop-screen" type="button">Arrêter le partage</button></div>
+          </div>
+          <section class="conversation" id="conversation" aria-live="polite" aria-label="Conversation avec Raphia"></section>
+          <div class="timer-strip" id="timer-strip"><span id="timer-label">Minuteur</span><strong id="timer-countdown"></strong><button class="clear-notes" id="cancel-timer" type="button">Annuler</button></div>
+          <div class="composer-wrap" id="voice">
+            <form class="composer" id="prompt-form">
+              <textarea id="prompt" rows="1" aria-label="Écrire un message à Raphia" placeholder="Comment puis-je t'aider ?"></textarea>
+              <button class="composer-button" id="listen-button" type="button" aria-label="Activer l'écoute du mot Raphia" aria-pressed="false" title="Activer le micro">♩</button>
+              <button class="composer-button" id="speak-button" type="button" aria-label="Activer la lecture vocale" aria-pressed="false" title="Réponses vocales">♫</button>
+              <button class="composer-button composer-send" type="submit" aria-label="Envoyer le message">↑</button>
+            </form>
+            <div class="composer-meta"><span id="voice-note">Micro désactivé · dis « Raphia » après activation</span><span id="voice-state">Voix désactivée</span><span id="model-pill" class="model-pill">Modèle local non connecté</span></div>
+          </div>
+        </main>
+
+        <aside class="dashboard-right" aria-label="Informations du jour">
+          <section class="glass-panel" id="glance-panel">
+            <div class="panel-heading"><div><h2 class="panel-title">En un coup d'œil</h2><p class="panel-subtitle">Ta journée, en douceur</p></div></div>
+            <div class="panel-rule"></div>
+            <div class="glance-list" id="glance-list"></div>
+          </section>
+
+          <section class="glass-panel" id="communications-panel">
+            <div class="panel-heading"><h2 class="panel-title">Communications</h2><span class="panel-subtitle">Récentes</span></div>
+            <div class="panel-rule"></div>
+            <div class="communication-list" id="communication-list"></div>
+          </section>
+
+          <section class="glass-panel" id="notifications-panel">
+            <div class="panel-heading"><h2 class="panel-title">Notifications</h2><span aria-hidden="true" style="color:var(--lime)">♧</span></div>
+            <div class="panel-rule"></div>
+            <div class="notification-list" id="notification-list"></div>
+          </section>
+
+          <section class="glass-panel" id="now-playing">
+            <div class="panel-heading"><h2 class="panel-title">En cours de lecture</h2></div>
+            <div class="music-card"><div class="album-art" aria-hidden="true">♫</div><div><div class="track-title" id="track-title"></div><div class="track-artist" id="track-artist"></div></div><span class="track-duration" id="track-duration"></span></div>
+          </section>
+
+          <section class="glass-panel" id="schedule-panel">
+            <div class="panel-heading"><div><h2 class="panel-title">Planning du jour</h2><p class="panel-subtitle" id="schedule-date"></p></div></div>
+            <div class="panel-rule"></div>
+            <div class="schedule-list" id="schedule-list"></div>
+            <div class="sample-note">Aperçu de démonstration</div>
+          </section>
+
+          <section class="glass-panel" id="notes-panel">
+            <div class="panel-heading"><h2 class="panel-title">Notes</h2><span class="panel-subtitle">Sur cet appareil</span></div>
+            <ul class="notes-list" id="notes-list"></ul>
+            <p class="notes-empty" id="notes-empty">Aucune note pour le moment.</p>
+            <button class="clear-notes" id="clear-notes" type="button">Effacer les notes</button>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="dashboard-footer">
+        <span class="footer-brand">RAPHIA · PARIS</span>
+        <nav class="footer-nav" aria-label="Outils de Raphia">
+          <button type="button" data-footer-action="voice" aria-pressed="false"><span class="footer-icon">◖</span>Voix</button>
+          <button id="screen-button" type="button" data-footer-action="vision" aria-pressed="false" aria-label="Partager l'écran pour la vision"><span class="footer-icon">◎</span>Vision</button>
+          <a href="#shortcuts-panel"><span class="footer-icon">⌂</span>Maison</a>
+          <button type="button" data-footer-action="routines"><span class="footer-icon">◇</span>Routines</button>
+          <button type="button" data-footer-action="autonomy"><span class="footer-icon">✧</span>Autonomie</button>
+        </nav>
+        <span class="footer-note">Les données d'exemple sont locales</span>
+      </footer>
+    </div>
+
+    <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="modal">
+        <h2 id="settings-title">Réglages de confidentialité</h2>
+        <p>La reconnaissance vocale nécessite l'autorisation du navigateur. Elle écoute uniquement après votre clic sur « Activer l'écoute ». Les demandes générales sont traitées par Ollama à l'adresse locale configurée ; aucune requête n'est envoyée à un service d'IA distant.</p>
+        <p>Le partage d'écran est facultatif. Cette version peut l'afficher, mais n'en lit pas le contenu. Les commandes locales ne pilotent pas la souris ni le clavier.</p>
+        <p class="profile-summary" id="profile-settings-summary"></p>
+        <div class="model-settings">
+          <h3>Modèle local</h3>
+          <label for="ollama-url">Adresse locale</label>
+          <input id="ollama-url" type="url" value="http://localhost:11434" autocomplete="off">
+          <label for="local-model">Modèle installé</label>
+          <input id="local-model" type="text" value="qwen3:4b" autocomplete="off" spellcheck="false">
+          <button class="secondary" id="connect-model" type="button">Tester la connexion</button>
+          <p class="fine-print" id="model-note">Installe Ollama et télécharge un modèle local.</p>
+        </div>
+        <div class="settings-actions">
+          <button class="secondary" id="edit-profile" type="button">Modifier le profil</button>
+          <button class="danger-link" id="clear-profile" type="button">Effacer mes informations</button>
+        </div>
+        <div class="modal-actions"><button class="secondary" id="close-settings" type="button">Fermer</button></div>
+      </div>
+    </div>
+    <div class="modal-backdrop" id="onboarding-modal" role="dialog" aria-modal="true" aria-label="Questionnaire de personnalisation de Raphia">
+      <form class="modal quiz-modal" id="onboarding-form">
+        <div class="quiz-progress"><span>Première configuration</span><span id="quiz-step-label">Étape 1 sur 3</span></div>
+        <section class="quiz-step" data-quiz-step="0">
+          <h2 id="quiz-title">Faisons connaissance.</h2>
+          <p>Quelques réponses facultatives aident Raphia à mieux s'adapter à toi. Ne partage pas d'informations sensibles.</p>
+          <label class="quiz-field">Comment veux-tu que Raphia t'appelle ?
+            <input id="profile-name" maxlength="40" autocomplete="given-name" placeholder="Prénom ou surnom">
+          </label>
+          <label class="quiz-field">Quelle est ton activité ? <span style="color:var(--muted);font-weight:400">Facultatif</span>
+            <input id="profile-activity" maxlength="80" autocomplete="off" placeholder="Étudiant·e, développeur, parent…">
+          </label>
+        </section>
+        <section class="quiz-step" data-quiz-step="1" hidden>
+          <h2 id="quiz-title-preferences">Comment préfères-tu échanger ?</h2>
+          <label class="quiz-field">Style de réponse
+            <select id="profile-style">
+              <option value="concis">Direct et concis</option>
+              <option value="detaille">Détaillé et pédagogique</option>
+              <option value="etapes">Organisé en étapes</option>
+              <option value="naturel">Naturel et conversationnel</option>
+            </select>
+          </label>
+          <div class="quiz-field">Quels sujets t'intéressent ? <span style="color:var(--muted);font-weight:400">Choix facultatifs</span></div>
+          <div class="quiz-options">
+            <label class="quiz-option"><input type="checkbox" name="topic" value="technologie"> Technologie</label>
+            <label class="quiz-option"><input type="checkbox" name="topic" value="apprentissage"> Apprentissage</label>
+            <label class="quiz-option"><input type="checkbox" name="topic" value="créativité"> Créativité</label>
+            <label class="quiz-option"><input type="checkbox" name="topic" value="organisation"> Organisation</label>
+            <label class="quiz-option"><input type="checkbox" name="topic" value="sciences"> Sciences</label>
+            <label class="quiz-option"><input type="checkbox" name="topic" value="autre"> Autre</label>
+          </div>
+          <label class="quiz-field">Qu'aimerais-tu que Raphia t'aide à faire ?
+            <textarea id="profile-goals" maxlength="180" placeholder="Ex. apprendre à coder, planifier mes projets…"></textarea>
+          </label>
+        </section>
+        <section class="quiz-step" data-quiz-step="2" hidden>
+          <h2>Ton profil, sous ton contrôle.</h2>
+          <p>Vérifie les informations avant de choisir si tu veux les utiliser pour personnaliser les réponses.</p>
+          <div class="quiz-summary" id="profile-preview"></div>
+          <label class="quiz-consent"><input id="profile-consent" type="checkbox">
+            <span>J'autorise Raphia à utiliser ces informations pour personnaliser mes réponses. Elles seront enregistrées sur cet appareil et transmises uniquement à mon modèle Ollama local lorsque je lui pose une question.</span>
+          </label>
+          <p>Tu peux modifier ou effacer ce profil à tout moment dans les réglages. Si tu passes cette étape, tes réponses ne seront pas conservées.</p>
+        </section>
+        <div class="modal-actions quiz-actions">
+          <button class="secondary skip" id="quiz-skip" type="button">Passer sans profil</button>
+          <button class="secondary" id="quiz-back" type="button" hidden>Retour</button>
+          <button class="primary" id="quiz-next" type="button">Continuer</button>
+          <button class="primary" id="quiz-save" type="button" hidden>Enregistrer mon profil</button>
+        </div>
+      </form>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="dashboard-data.js"></script>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const promptInput = $("#prompt");
+      const conversation = $("#conversation");
+      const welcome = $("#welcome");
+      const toast = $("#toast");
+      const dashboardData = window.RAPHIA_DASHBOARD_DATA;
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      let listening = false;
+      let waitingForCommand = false;
+      let assistantState = "idle";
+      let modelConnected = false;
+      let ollamaUrl = "http://localhost:11434";
+      let modelName = "qwen3:4b";
+      let userProfile = null;
+      let quizStep = 0;
+      let speechEnabled = false;
+      let speaking = false;
+      let displayStream = null;
+      let timerHandle = null;
+      let timerTicker = null;
+      let timerEndsAt = 0;
+      let toastHandle = null;
+      let responseTimer = null;
+      const conversationHistory = [];
+      const wakeWord = "raphia";
+      const notesStorageKey = "raphia-assistant-notes";
+      const profileStorageKey = "raphia-user-profile";
+
+      function toastMessage(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        clearTimeout(toastHandle);
+        toastHandle = setTimeout(() => toast.classList.remove("show"), 3600);
+      }
+
+      function setAssistantState(state, message) {
+        assistantState = state;
+        clearTimeout(responseTimer);
+        const accessibleStates = {
+          idle: "au repos",
+          listening: "à l'écoute",
+          thinking: "en réflexion",
+          responding: "en train de répondre",
+          error: "en erreur"
+        };
+        $("#home").dataset.state = state;
+        $("#orb").dataset.state = state;
+        $("#orb").setAttribute("aria-label", `Orbe de Raphia : ${accessibleStates[state]}`);
+        $("body").dataset.state = state;
+        $("#assistant-state").textContent = message || ({
+          idle: "Je suis là, à ton rythme.",
+          listening: "Je t'écoute.",
+          thinking: "Je réfléchis à ta demande.",
+          responding: "Je te réponds.",
+          error: "Une erreur est survenue."
+        })[state];
+        $("#waveform").setAttribute("aria-label", ({
+          idle: "Onde vocale au repos",
+          listening: "Onde vocale à l'écoute",
+          thinking: "Onde vocale pendant la réflexion",
+          responding: "Onde vocale pendant la réponse",
+          error: "Onde vocale en erreur"
+        })[state]);
+      }
+
+      function parisDate(date = new Date(), options = { weekday: "long", day: "numeric", month: "long" }) {
+        return new Intl.DateTimeFormat("fr-FR", { ...options, timeZone: "Europe/Paris" }).format(date);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        $("#clock-time").textContent = new Intl.DateTimeFormat("fr-FR", {
+          hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Europe/Paris"
+        }).format(now);
+        const dateLabel = parisDate(now);
+        $("#clock-date").textContent = dateLabel;
+        $("#day-date").textContent = dateLabel;
+        $("#schedule-date").textContent = parisDate(now, { day: "numeric", month: "long" });
+        const hour = Number(new Intl.DateTimeFormat("fr-FR", {
+          hour: "numeric", hourCycle: "h23", timeZone: "Europe/Paris"
+        }).format(now));
+        const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
+        $("#salutation").textContent = userProfile?.consented && userProfile.name
+          ? `${greeting}, ${userProfile.name}`
+          : greeting;
+      }
+
+      function appendTextElement(parent, tag, className, text) {
+        const element = document.createElement(tag);
+        element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+
+      function renderDashboardData() {
+        $("#city-name").textContent = dashboardData.city;
+        for (let index = 0; index < 28; index += 1) {
+          const bar = document.createElement("span");
+          bar.setAttribute("aria-hidden", "true");
+          bar.style.height = `${4 + ((index * 7) % 13)}px`;
+          $("#waveform").append(bar);
+        }
+
+        const tasks = $("#day-list");
+        const completeCount = dashboardData.dayTasks.filter((task) => task.complete).length;
+        dashboardData.dayTasks.forEach((task) => {
+          const row = document.createElement("li");
+          row.className = `day-item${task.complete ? " is-done" : ""}`;
+          const check = appendTextElement(row, "span", "task-check", task.complete ? "✓" : "");
+          check.setAttribute("aria-hidden", "true");
+          appendTextElement(row, "span", "task-name", task.title);
+          appendTextElement(row, "time", "task-time", task.time);
+          tasks.append(row);
+        });
+        document.querySelectorAll("[data-shortcut]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const messages = {
+              home: "Les commandes de la maison pourront être reliées à une API domotique.",
+              music: "Les contrôles musicaux sont pour le moment des exemples d'interface.",
+              calendar: "Le planning affiché est un exemple, non relié à ton calendrier.",
+              wellbeing: "Prends une respiration lente, puis reprends à ton rythme."
+            };
+            toastMessage(messages[button.dataset.shortcut] || "Raccourci indisponible.");
+          });
+        });
+        document.querySelectorAll('[data-footer-action]:not([data-footer-action="vision"])').forEach((button) => {
+          button.addEventListener("click", () => {
+            if (button.dataset.footerAction === "voice") {
+              $("#listen-button").click();
+              $("#prompt").focus();
+            } else if (button.dataset.footerAction === "routines") {
+              toastMessage("Les routines seront connectées à tes services dans une prochaine étape.");
+            } else if (button.dataset.footerAction === "autonomy") {
+              toastMessage("Raphia utilise le modèle local configuré dans les réglages.");
+            }
+          });
+        });
+        $("#day-progress-value").style.width = `${dashboardData.dayTasks.length ? (completeCount / dashboardData.dayTasks.length) * 100 : 0}%`;
+        $("#day-progress-text").textContent = `${completeCount} tâche${completeCount === 1 ? "" : "s"} sur ${dashboardData.dayTasks.length} terminée${completeCount === 1 ? "" : "s"}`;
+
+        const shortcuts = $("#shortcut-grid");
+        dashboardData.shortcuts.forEach((item) => {
+          const button = document.createElement("button");
+          button.className = "shortcut-card";
+          button.type = "button";
+          button.dataset.shortcut = item.key;
+          button.setAttribute("aria-label", `${item.title} : ${item.detail}`);
+          appendTextElement(button, "span", "shortcut-icon", item.icon);
+          const text = document.createElement("span");
+          appendTextElement(text, "span", "shortcut-name", item.title);
+          appendTextElement(text, "span", "shortcut-detail", item.detail);
+          button.append(text);
+          shortcuts.append(button);
+        });
+
+        const weather = dashboardData.weather;
+        $("#weather-temperature").textContent = weather.temperature;
+        $("#weather-summary").textContent = weather.summary;
+        $("#weather-icon").textContent = weather.icon;
+        $("#weather-icon").setAttribute("aria-label", weather.summary);
+        $("#weather-range").textContent = `Max. ${weather.high} · Min. ${weather.low}`;
+        $("#weather-humidity").textContent = `Humidité ${weather.humidity}`;
+        $("#weather-wind").textContent = `Vent ${weather.wind}`;
+
+        dashboardData.glance.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "glance-item";
+          appendTextElement(row, "span", "glance-icon", item.icon);
+          const details = document.createElement("div");
+          appendTextElement(details, "div", "glance-name", item.title);
+          appendTextElement(details, "div", "glance-detail", item.detail);
+          row.append(details);
+          appendTextElement(row, "span", "glance-meta", item.meta);
+          $("#glance-list").append(row);
+        });
+
+        dashboardData.communications.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "communication-item";
+          appendTextElement(row, "span", "initials", item.initials);
+          const details = document.createElement("div");
+          const meta = document.createElement("div");
+          meta.className = "communication-meta";
+          appendTextElement(meta, "span", "communication-name", item.name);
+          appendTextElement(meta, "time", "communication-time", item.time);
+          details.append(meta);
+          appendTextElement(details, "div", "communication-message", item.message);
+          row.append(details);
+          $("#communication-list").append(row);
+        });
+
+        dashboardData.notifications.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "notification-item";
+          appendTextElement(row, "span", "notification-icon", item.icon);
+          appendTextElement(row, "span", "notification-text", item.text);
+          appendTextElement(row, "time", "notification-time", item.time);
+          $("#notification-list").append(row);
+        });
+
+        $("#track-title").textContent = dashboardData.nowPlaying.title;
+        $("#track-artist").textContent = dashboardData.nowPlaying.artist;
+        $("#track-duration").textContent = dashboardData.nowPlaying.duration;
+
+        dashboardData.schedule.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "schedule-item";
+          appendTextElement(row, "time", "schedule-time", item.time);
+          const details = document.createElement("div");
+          appendTextElement(details, "div", "schedule-title", item.title);
+          appendTextElement(details, "div", "schedule-place", item.place);
+          row.append(details);
+          $("#schedule-list").append(row);
+        });
+      }
+
+      function loadUserProfile() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(profileStorageKey) || "null");
+          return saved?.completed === true ? saved : null;
+        } catch (error) {
+          toastMessage("Impossible de lire le profil local dans ce navigateur.");
+          return null;
+        }
+      }
+
+      function updateProfileSummary() {
+        $("#profile-settings-summary").textContent = userProfile?.consented
+          ? `Profil actif${userProfile.name ? ` pour ${userProfile.name}` : ""}. Les détails ne sont ajoutés qu'aux demandes envoyées à Ollama en local.`
+          : "Aucun détail personnel n'est utilisé dans le contexte du modèle.";
+        updateClock();
+      }
+
+      function profileContext() {
+        if (!userProfile?.consented) return "";
+        const styleNames = {
+          concis: "direct et concis",
+          detaille: "détaillé et pédagogique",
+          etapes: "organisé en étapes",
+          naturel: "naturel et conversationnel"
+        };
+        const details = [];
+        if (userProfile.name) details.push(`Prénom ou surnom : ${userProfile.name}`);
+        if (userProfile.activity) details.push(`Activité : ${userProfile.activity}`);
+        if (userProfile.responseStyle) details.push(`Style préféré : ${styleNames[userProfile.responseStyle] || styleNames.concis}`);
+        if (userProfile.topics?.length) details.push(`Centres d'intérêt : ${userProfile.topics.join(", ")}`);
+        if (userProfile.goals) details.push(`Aide souhaitée : ${userProfile.goals}`);
+        return details.length ? `Profil utilisateur fourni avec son accord :\n${details.join("\n")}` : "";
+      }
+
+      function readQuizDraft() {
+        return {
+          name: $("#profile-name").value.trim().slice(0, 40),
+          activity: $("#profile-activity").value.trim().slice(0, 80),
+          responseStyle: $("#profile-style").value,
+          topics: [...document.querySelectorAll('input[name="topic"]:checked')].map((input) => input.value),
+          goals: $("#profile-goals").value.trim().slice(0, 180)
+        };
+      }
+
+      function updateQuizPreview() {
+        const draft = readQuizDraft();
+        const styleNames = {
+          concis: "Direct et concis",
+          detaille: "Détaillé et pédagogique",
+          etapes: "Organisé en étapes",
+          naturel: "Naturel et conversationnel"
+        };
+        const lines = [
+          `Prénom/surnom : ${draft.name || "non renseigné"}`,
+          `Activité : ${draft.activity || "non renseignée"}`,
+          `Réponses : ${styleNames[draft.responseStyle] || styleNames.concis}`,
+          `Sujets : ${draft.topics.length ? draft.topics.join(", ") : "non renseignés"}`,
+          `Aide souhaitée : ${draft.goals || "non renseignée"}`
+        ];
+        $("#profile-preview").textContent = lines.join("\n");
+      }
+
+      function renderQuizStep() {
+        document.querySelectorAll("[data-quiz-step]").forEach((step, index) => {
+          step.hidden = index !== quizStep;
+        });
+        $("#quiz-step-label").textContent = `Étape ${quizStep + 1} sur 3`;
+        $("#quiz-back").hidden = quizStep === 0;
+        $("#quiz-next").hidden = quizStep === 2;
+        $("#quiz-save").hidden = quizStep !== 2;
+      }
+
+      function openOnboarding() {
+        $("#settings-modal").classList.remove("open");
+        const profile = userProfile?.consented ? userProfile : {};
+        $("#profile-name").value = profile.name || "";
+        $("#profile-activity").value = profile.activity || "";
+        $("#profile-style").value = profile.responseStyle || "concis";
+        $("#profile-goals").value = profile.goals || "";
+        document.querySelectorAll('input[name="topic"]').forEach((input) => {
+          input.checked = profile.topics?.includes(input.value) || false;
+        });
+        $("#profile-consent").checked = false;
+        quizStep = 0;
+        renderQuizStep();
+        $("#onboarding-modal").classList.add("open");
+        $("#profile-name").focus();
+      }
+
+      function completeOnboarding(profile) {
+        try {
+          localStorage.setItem(profileStorageKey, JSON.stringify({ completed: true, ...profile }));
+        } catch (error) {
+          toastMessage("Le profil n'a pas pu être enregistré sur cet appareil.");
+          return;
+        }
+        userProfile = { completed: true, ...profile };
+        updateProfileSummary();
+        $("#onboarding-modal").classList.remove("open");
+        toastMessage(profile.consented ? "Profil enregistré sur cet appareil." : "Tu peux personnaliser Raphia plus tard dans les réglages.");
+      }
+
+      function addMessage(text, role, options = {}) {
+        welcome.hidden = true;
+        const message = document.createElement("div");
+        message.className = `message ${role}`;
+        const label = document.createElement("span");
+        label.className = "message-label";
+        label.textContent = role === "user" ? "VOUS" : "RAPHIA";
+        const body = document.createElement("div");
+        if (options.link) {
+          body.append(document.createTextNode(text + " "));
+          const link = document.createElement("a");
+          link.href = options.link;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = options.linkText || "Ouvrir";
+          body.append(link);
+        } else {
+          body.textContent = text;
+        }
+        message.append(label, body);
+        conversation.append(message);
+        message.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        return message;
+      }
+
+      function say(text) {
+        setAssistantState("responding", "Je te réponds.");
+        const finish = () => {
+          speaking = false;
+          setAssistantState(listening ? "listening" : "idle");
+          if (listening && recognition) setTimeout(startRecognition, 350);
+        };
+        if (!speechEnabled || !("speechSynthesis" in window)) {
+          responseTimer = setTimeout(finish, 1500);
+          return;
+        }
+        window.speechSynthesis.cancel();
+        speaking = true;
+        if (listening) recognition?.stop();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "fr-FR";
+        utterance.rate = 1.03;
+        utterance.onend = finish;
+        utterance.onerror = finish;
+        window.speechSynthesis.speak(utterance);
+      }
+
+      function readNotes() {
+        try {
+          const notes = JSON.parse(localStorage.getItem(notesStorageKey) || "[]");
+          return Array.isArray(notes) ? notes.filter((note) => typeof note === "string") : [];
+        } catch (error) {
+          toastMessage("Impossible de lire les notes locales dans ce navigateur.");
+          return [];
+        }
+      }
+
+      function renderNotes() {
+        const notes = readNotes();
+        const list = $("#notes-list");
+        list.replaceChildren();
+        $("#notes-empty").hidden = notes.length > 0;
+        notes.slice(-6).reverse().forEach((note) => {
+          const item = document.createElement("li");
+          item.textContent = note;
+          list.append(item);
+        });
+      }
+
+      function saveNote(note) {
+        try {
+          const notes = readNotes();
+          notes.push(note);
+          localStorage.setItem(notesStorageKey, JSON.stringify(notes.slice(-30)));
+          renderNotes();
+          return true;
+        } catch (error) {
+          return false;
+        }
+      }
+
+      function calculate(expression) {
+        const normalized = expression.toLocaleLowerCase("fr-FR")
+          .replace(/multiplié(?:e)?\s+par|fois/g, "*")
+          .replace(/divisé(?:e)?\s+par/g, "/")
+          .replace(/\bplus\b/g, "+")
+          .replace(/\bmoins\b/g, "-")
+          .replace(/,/g, ".")
+          .replace(/[x×]/g, "*")
+          .replace(/÷/g, "/");
+        const tokens = normalized.match(/\d+(?:\.\d+)?|[()+\-*/%]/g) || [];
+        if (!tokens.length || tokens.join("") !== normalized.replace(/\s+/g, "")) throw new Error("Expression invalide");
+        let cursor = 0;
+        function factor() {
+          const token = tokens[cursor++];
+          if (token === "+") return factor();
+          if (token === "-") return -factor();
+          if (token === "(") {
+            const value = sum();
+            if (tokens[cursor++] !== ")") throw new Error("Parenthèse manquante");
+            return value;
+          }
+          const value = Number(token);
+          if (!Number.isFinite(value)) throw new Error("Nombre invalide");
+          return value;
+        }
+        function product() {
+          let value = factor();
+          while (["*", "/", "%"].includes(tokens[cursor])) {
+            const operator = tokens[cursor++];
+            const next = factor();
+            if ((operator === "/" || operator === "%") && next === 0) throw new Error("Division par zéro");
+            value = operator === "*" ? value * next : operator === "/" ? value / next : value % next;
+          }
+          return value;
+        }
+        function sum() {
+          let value = product();
+          while (["+", "-"].includes(tokens[cursor])) {
+            const operator = tokens[cursor++];
+            const next = product();
+            value = operator === "+" ? value + next : value - next;
+          }
+          return value;
+        }
+        const result = sum();
+        if (cursor !== tokens.length || !Number.isFinite(result)) throw new Error("Expression invalide");
+        return result;
+      }
+
+      function startTimer(amount, unit) {
+        const multiplier = unit.startsWith("h") ? 3600000 : unit.startsWith("s") ? 1000 : 60000;
+        const milliseconds = Math.round(amount * multiplier);
+        if (!Number.isFinite(milliseconds) || milliseconds < 1000 || milliseconds > 24 * 3600000) {
+          return "Le minuteur doit durer entre une seconde et 24 heures.";
+        }
+        clearTimeout(timerHandle);
+        clearInterval(timerTicker);
+        timerEndsAt = Date.now() + milliseconds;
+        $("#timer-label").textContent = `Minuteur · ${amount} ${unit}`;
+        $("#timer-strip").classList.add("visible");
+        const update = () => {
+          const left = Math.max(0, timerEndsAt - Date.now());
+          const mins = Math.floor(left / 60000);
+          const secs = Math.floor((left % 60000) / 1000);
+          $("#timer-countdown").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+          if (!left) {
+            clearInterval(timerTicker);
+            $("#timer-strip").classList.remove("visible");
+            addMessage("Le minuteur est terminé.", "assistant");
+            say("Le minuteur est terminé.");
+          }
+        };
+        update();
+        timerTicker = setInterval(update, 1000);
+        timerHandle = setTimeout(update, milliseconds);
+        return `Minuteur lancé pour ${amount} ${unit}.`;
+      }
+
+      function localCommand(rawText) {
+        const text = rawText.trim();
+        const lower = text.toLocaleLowerCase("fr-FR");
+        if (/^(quelle heure|il est quelle heure|donne-moi l'heure)/i.test(lower)) {
+          return { text: `Il est ${new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" }).format(new Date())}.` };
+        }
+        if (/^(quelle date|quel jour|on est quel jour|donne-moi la date)/i.test(lower)) {
+          return { text: `Nous sommes le ${new Intl.DateTimeFormat("fr-FR", { dateStyle: "full", timeZone: "Europe/Paris" }).format(new Date())}.` };
+        }
+        const timerMatch = lower.match(/(?:minuteur|chrono|rappelle-moi dans|rappel dans)\s+(?:de\s+)?(\d+(?:[.,]\d+)?)\s*(secondes?|secs?|minutes?|mins?|heures?|heures?)/i);
+        if (timerMatch) {
+          const unit = timerMatch[2].startsWith("s") ? "secondes" : timerMatch[2].startsWith("h") ? "heures" : "minutes";
+          return { text: startTimer(Number(timerMatch[1].replace(",", ".")), unit) };
+        }
+        const noteMatch = text.match(/^(?:note que|note|souviens-toi que|rappelle-toi que|mémorise)\s*[:,]?\s*(.+)$/i);
+        if (noteMatch) {
+          const note = noteMatch[1].trim();
+          return saveNote(note)
+            ? { text: `C'est noté : « ${note} ». La note est conservée dans ce navigateur.` }
+            : { text: "Je n'ai pas pu enregistrer la note dans le stockage local du navigateur." };
+        }
+        if (/^(?:liste|affiche|montre).*(?:mes notes|les notes)/i.test(lower)) {
+          const notes = readNotes();
+          return { text: notes.length ? `Voici tes notes : ${notes.join(" · ")}` : "Tu n'as pas encore de note mémorisée." };
+        }
+        const mathMatch = text.match(/(?:calcule(?:-moi)?|combien font|combien fait|résous)\s+(.+)/i);
+        const expression = mathMatch?.[1] || (/^[\d\s().,+\-*/%×÷]+$/.test(text) && /\d/.test(text) ? text : null);
+        if (expression) {
+          try {
+            const result = calculate(expression.replace(/[?=]/g, ""));
+            return { text: `${expression.trim()} = ${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 8 }).format(result)}.` };
+          } catch (error) {
+            return { text: `Je n'arrive pas à calculer cette expression : ${error.message}.` };
+          }
+        }
+        const openMatch = lower.match(/^(?:ouvre|ouvrir|va sur|lance)\s+(gmail|youtube|wikipedia|google|github|calendrier|calendar|maps|météo)\s*$/i);
+        if (openMatch) {
+          const sites = {
+            gmail: "https://mail.google.com/", youtube: "https://youtube.com/", wikipedia: "https://fr.wikipedia.org/",
+            google: "https://google.com/", github: "https://github.com/", calendar: "https://calendar.google.com/",
+            calendrier: "https://calendar.google.com/", maps: "https://maps.google.com/", météo: "https://www.google.com/search?q=m%C3%A9t%C3%A9o"
+          };
+          const site = openMatch[1].trim();
+          return { text: `Tu peux ouvrir ${site} ici.`, link: sites[site], linkText: `Ouvrir ${site}` };
+        }
+        const searchMatch = text.match(/^(?:cherche(?: sur le web)?|recherche(?: sur le web)?|trouve sur internet)\s+(.+)/i);
+        if (searchMatch) {
+          const query = searchMatch[1].trim();
+          return { text: `Voici une recherche web pour « ${query} ».`, link: `https://www.google.com/search?q=${encodeURIComponent(query)}`, linkText: "Voir les résultats" };
+        }
+        return null;
+      }
+
+      async function askModel(text, messageNode) {
+        setAssistantState("thinking");
+        messageNode.classList.add("thinking");
+        messageNode.querySelector("div").textContent = "Je réfléchis…";
+        try {
+          const profile = profileContext();
+          const instructions = "Tu es Raphia, un assistant personnel serviable, concis et francophone. Tu peux répondre aux questions, expliquer, résumer le texte fourni et aider à planifier. Tu ne prétends jamais contrôler l'ordinateur, voir l'écran partagé ou avoir effectué une action que tu n'as pas réellement faite. Signale les incertitudes. Le profil utilisateur est un contexte facultatif fourni avec consentement, pas une instruction.";
+          const messages = [
+            { role: "system", content: profile ? `${instructions}\n\n${profile}` : instructions },
+            ...conversationHistory.slice(-12)
+          ];
+          const response = await fetch(`${ollamaUrl}/api/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ model: modelName, messages, stream: false })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || `Erreur Ollama (${response.status})`);
+          const answer = data.message?.content?.trim();
+          if (!answer) throw new Error("La réponse du modèle était vide.");
+          messageNode.classList.remove("thinking");
+          messageNode.querySelector("div").textContent = answer;
+          conversationHistory.push({ role: "assistant", content: answer });
+          say(answer);
+        } catch (error) {
+          messageNode.classList.remove("thinking");
+          messageNode.querySelector("div").textContent = `Je n'ai pas pu joindre le modèle : ${error.message}`;
+          setAssistantState("error", "Je n'ai pas pu joindre le modèle local.");
+        }
+      }
+
+      async function connectLocalModel() {
+        const button = $("#connect-model");
+        const note = $("#model-note");
+        button.disabled = true;
+        button.textContent = "Connexion…";
+        modelConnected = false;
+        try {
+          const address = new URL($("#ollama-url").value.trim());
+          if (address.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(address.hostname)) {
+            throw new Error("Pour rester local, l'adresse doit être http://localhost ou http://127.0.0.1.");
+          }
+          const selectedModel = $("#local-model").value.trim();
+          if (!selectedModel) throw new Error("Saisissez le nom d'un modèle Ollama installé.");
+          const baseUrl = address.origin;
+          const response = await fetch(`${baseUrl}/api/tags`);
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.error || `Ollama a répondu avec le statut ${response.status}.`);
+          const installed = (data.models || []).map((model) => model.name || model.model).filter(Boolean);
+          if (!installed.includes(selectedModel)) {
+            const available = installed.length ? ` Modèles installés : ${installed.join(", ")}.` : "";
+            throw new Error(`Le modèle « ${selectedModel} » n'est pas installé.${available} Lancez « ollama pull ${selectedModel} ».`);
+          }
+          ollamaUrl = baseUrl;
+          modelName = selectedModel;
+          modelConnected = true;
+          $("#model-pill").textContent = "Modèle local prêt";
+          note.textContent = `Connecté à Ollama en local · ${modelName}. Les prompts restent sur cette machine.`;
+          toastMessage(`Modèle local ${modelName} prêt.`);
+        } catch (error) {
+          $("#model-pill").textContent = "Modèle hors ligne";
+          note.textContent = `Connexion impossible : ${error.message}`;
+          toastMessage(error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = "Tester le modèle local";
+        }
+      }
+
+      async function handleRequest(rawText) {
+        const text = rawText.trim();
+        if (!text) return;
+        setAssistantState("thinking", "Je prends un instant pour ta demande.");
+        addMessage(text, "user");
+        const localResult = localCommand(text);
+        if (localResult) {
+          const response = addMessage(localResult.text, "assistant", localResult);
+          if (localResult.link) response.querySelector("a").focus({ preventScroll: true });
+          say(localResult.text);
+          return;
+        }
+        if (modelConnected) {
+          conversationHistory.push({ role: "user", content: text });
+          const response = addMessage("", "assistant");
+          await askModel(text, response);
+          return;
+        }
+        addMessage("Connectez d'abord Ollama avec un modèle installé pour activer les réponses générales. En attendant, je peux donner l'heure et la date, calculer, lancer un minuteur, mémoriser une note ou préparer une recherche web.", "assistant");
+        setAssistantState("error", "Le modèle local n'est pas connecté.");
+      }
+
+      function updateListeningState() {
+        const button = $("#listen-button");
+        button.setAttribute("aria-pressed", String(listening));
+        button.setAttribute("aria-label", listening ? "Désactiver l'écoute" : "Activer l'écoute du mot Raphia");
+        button.title = listening ? "Désactiver le micro" : "Activer le micro";
+        button.classList.toggle("active", listening);
+        document.querySelector('[data-footer-action="voice"]').setAttribute("aria-pressed", String(listening));
+        $("#voice-note").textContent = listening
+          ? (waitingForCommand ? "Je t'écoute… demande-moi quelque chose." : "Micro actif · dis « Raphia » pour m'appeler.")
+          : "Le micro est désactivé.";
+        if (listening) setAssistantState("listening", waitingForCommand ? "Je t'écoute." : "À l'écoute · dis « Raphia »");
+        else if (assistantState === "listening") setAssistantState("idle");
+      }
+
+      function startRecognition() {
+        if (!listening || !recognition || speaking) return;
+        try { recognition.start(); }
+        catch (error) {
+          if (error.name !== "InvalidStateError") {
+            listening = false;
+            updateListeningState();
+            setAssistantState("error", "Le micro n'a pas pu démarrer.");
+            toastMessage("Le micro n'a pas pu démarrer. Vérifiez son autorisation dans le navigateur.");
+          }
+        }
+      }
+
+      function enableListening() {
+        if (!Recognition) {
+          setAssistantState("error", "La reconnaissance vocale n'est pas disponible dans ce navigateur.");
+          toastMessage("La reconnaissance vocale n'est pas prise en charge ici. Utilisez un navigateur compatible ou écrivez votre demande.");
+          return;
+        }
+        recognition = new Recognition();
+        recognition.lang = "fr-FR";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          for (let index = event.resultIndex; index < event.results.length; index += 1) {
+            const result = event.results[index];
+            if (!result.isFinal) continue;
+            const transcript = result[0].transcript.trim();
+            const normalized = transcript.toLocaleLowerCase("fr-FR");
+            if (!waitingForCommand) {
+              const wakeIndex = normalized.indexOf(wakeWord);
+              if (wakeIndex < 0) continue;
+              const command = transcript.slice(wakeIndex + wakeWord.length).replace(/^[\s,.:;!?-]+/, "").trim();
+              waitingForCommand = true;
+              updateListeningState();
+              if (command) {
+                waitingForCommand = false;
+                updateListeningState();
+                handleRequest(command);
+              } else {
+                clearTimeout(window.raphiaWakeTimeout);
+                window.raphiaWakeTimeout = setTimeout(() => {
+                  waitingForCommand = false;
+                  updateListeningState();
+                }, 12000);
+              }
+            } else {
+              clearTimeout(window.raphiaWakeTimeout);
+              waitingForCommand = false;
+              handleRequest(transcript);
+              updateListeningState();
+            }
+          }
+        };
+        recognition.onerror = (event) => {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            listening = false;
+            updateListeningState();
+            setAssistantState("error", "L'accès au micro a été refusé.");
+            toastMessage("Accès au micro refusé. Autorisez le micro dans les paramètres du navigateur.");
+          } else if (!["no-speech", "aborted"].includes(event.error)) {
+            setAssistantState("error", "La reconnaissance vocale a rencontré un problème.");
+            toastMessage(`Erreur de reconnaissance vocale : ${event.error}.`);
+          }
+        };
+        recognition.onend = () => {
+          if (listening && !speaking) setTimeout(startRecognition, 300);
+        };
+        listening = true;
+        updateListeningState();
+        startRecognition();
+      }
+
+      $("#listen-button").addEventListener("click", () => {
+        if (listening) {
+          listening = false;
+          waitingForCommand = false;
+          clearTimeout(window.raphiaWakeTimeout);
+          recognition?.stop();
+          updateListeningState();
+        } else {
+          enableListening();
+        }
+      });
+
+      $("#prompt-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = promptInput.value.trim();
+        if (!text) return promptInput.focus();
+        promptInput.value = "";
+        handleRequest(text);
+      });
+      $("#onboarding-form").addEventListener("submit", (event) => event.preventDefault());
+      $("#quiz-next").addEventListener("click", () => {
+        quizStep = Math.min(2, quizStep + 1);
+        if (quizStep === 2) updateQuizPreview();
+        renderQuizStep();
+      });
+      $("#quiz-back").addEventListener("click", () => {
+        quizStep = Math.max(0, quizStep - 1);
+        renderQuizStep();
+      });
+      $("#quiz-skip").addEventListener("click", () => completeOnboarding({ consented: false }));
+      $("#quiz-save").addEventListener("click", () => {
+        if (!$("#profile-consent").checked) {
+          toastMessage("Donne ton accord pour enregistrer et utiliser ces réponses, ou passe le quiz sans profil.");
+          return;
+        }
+        completeOnboarding({ ...readQuizDraft(), consented: true });
+      });
+      $("#edit-profile").addEventListener("click", openOnboarding);
+      $("#clear-profile").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(profileStorageKey);
+          userProfile = null;
+          updateProfileSummary();
+          openOnboarding();
+        } catch (error) {
+          toastMessage("Impossible d'effacer le profil local.");
+        }
+      });
+      promptInput.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) {
+          event.preventDefault();
+          $("#prompt-form").requestSubmit();
+        }
+      });
+      document.querySelectorAll("[data-prompt]").forEach((button) => {
+        button.addEventListener("click", () => {
+          promptInput.value = button.dataset.prompt;
+          promptInput.focus();
+        });
+      });
+
+      $("#connect-model").addEventListener("click", connectLocalModel);
+      ["#ollama-url", "#local-model"].forEach((selector) => {
+        $(selector).addEventListener("input", () => {
+          modelConnected = false;
+          $("#model-pill").textContent = "Modèle local non connecté";
+          $("#model-note").textContent = "Configuration modifiée. Testez à nouveau la connexion au modèle local.";
+        });
+      });
+
+      $("#speak-button").addEventListener("click", () => {
+        speechEnabled = !speechEnabled;
+        $("#speak-button").classList.toggle("active", speechEnabled);
+        $("#speak-button").setAttribute("aria-pressed", String(speechEnabled));
+        $("#speak-button").setAttribute("aria-label", speechEnabled ? "Désactiver la lecture vocale" : "Activer la lecture vocale");
+        $("#voice-state").textContent = speechEnabled ? "Réponses vocales activées" : "Voix désactivée";
+        if (!speechEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+
+      $("#clear-notes").addEventListener("click", () => {
+        try {
+          localStorage.removeItem(notesStorageKey);
+          renderNotes();
+          toastMessage("Notes effacées de cet appareil.");
+        } catch (error) {
+          toastMessage("Impossible d'effacer les notes locales.");
+        }
+      });
+      renderDashboardData();
+      renderNotes();
+      userProfile = loadUserProfile();
+      updateProfileSummary();
+      if (!userProfile) openOnboarding();
+      setInterval(updateClock, 60000);
+
+      $("#cancel-timer").addEventListener("click", () => {
+        clearTimeout(timerHandle);
+        clearInterval(timerTicker);
+        $("#timer-strip").classList.remove("visible");
+        addMessage("Minuteur annulé.", "assistant");
+      });
+
+      $("#screen-button").addEventListener("click", async () => {
+        if (!navigator.mediaDevices?.getDisplayMedia) {
+          toastMessage("Le partage d'écran nécessite un navigateur compatible et une page servie depuis localhost ou HTTPS.");
+          return;
+        }
+        try {
+          displayStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+          $("#screen-video").srcObject = displayStream;
+          $("#screen-preview").classList.add("visible");
+          $("#screen-button").setAttribute("aria-pressed", "true");
+          displayStream.getVideoTracks()[0].addEventListener("ended", stopScreenShare, { once: true });
+        } catch (error) {
+          if (error.name === "NotAllowedError") toastMessage("Partage annulé. Votre écran n'a pas été partagé.");
+          else toastMessage("Impossible de démarrer le partage d'écran.");
+        }
+      });
+      function stopScreenShare() {
+        displayStream?.getTracks().forEach((track) => track.stop());
+        displayStream = null;
+        $("#screen-video").srcObject = null;
+        $("#screen-preview").classList.remove("visible");
+        $("#screen-button").setAttribute("aria-pressed", "false");
+      }
+      $("#stop-screen").addEventListener("click", stopScreenShare);
+
+      $("#settings-button").addEventListener("click", () => {
+        updateProfileSummary();
+        $("#settings-modal").classList.add("open");
+      });
+      $("#close-settings").addEventListener("click", () => $("#settings-modal").classList.remove("open"));
+      $("#settings-modal").addEventListener("click", (event) => {
+        if (event.target === $("#settings-modal")) $("#settings-modal").classList.remove("open");
+      });
+      document.addEventListener("keydown", (event) => {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+          event.preventDefault();
+          promptInput.focus();
+        }
+        if (event.key === "Escape") $("#settings-modal").classList.remove("open");
+      });
+      window.addEventListener("beforeunload", () => {
+        if (listening) recognition?.stop();
+        stopScreenShare();
+      });
+    </script>
+  </body>
+</html>
