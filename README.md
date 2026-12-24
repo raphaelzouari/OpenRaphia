@@ -53,6 +53,10 @@ Pour arrêter le serveur web, revenez au terminal et faites `Ctrl+C`. Ollama doi
 - Le bouton de lecture vocale active ou désactive la lecture des réponses, si la synthèse vocale est disponible.
 - Le profil de découverte est facultatif. Les informations choisies sont conservées dans le stockage local du navigateur ; elles ne sont ajoutées au contexte de l'assistant qu'après consentement.
 
+## Solution de secours en ligne
+
+Si Raphia ne fonctionne pas sur votre appareil, vous pouvez discuter avec le bot en ligne [ChatGPT](https://chatgpt.com/). ChatGPT est un service distinct : contrairement à Raphia configuré avec Ollama, les échanges ne sont pas traités uniquement sur votre ordinateur. Consultez les conditions et les paramètres de confidentialité du service avant d'y partager des informations personnelles.
+
 ## Dépannage
 
 ### Raphia ne se connecte pas à Ollama
