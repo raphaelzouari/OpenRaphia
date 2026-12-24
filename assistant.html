@@ -495,17 +495,6 @@
           appendTextElement(row, "time", "task-time", task.time);
           tasks.append(row);
         });
-        document.querySelectorAll("[data-shortcut]").forEach((button) => {
-          button.addEventListener("click", () => {
-            const messages = {
-              home: "Les commandes de la maison pourront être reliées à une API domotique.",
-              music: "Les contrôles musicaux sont pour le moment des exemples d'interface.",
-              calendar: "Le planning affiché est un exemple, non relié à ton calendrier.",
-              wellbeing: "Prends une respiration lente, puis reprends à ton rythme."
-            };
-            toastMessage(messages[button.dataset.shortcut] || "Raccourci indisponible.");
-          });
-        });
         document.querySelectorAll('[data-footer-action]:not([data-footer-action="vision"])').forEach((button) => {
           button.addEventListener("click", () => {
             if (button.dataset.footerAction === "voice") {
@@ -534,6 +523,17 @@
           appendTextElement(text, "span", "shortcut-detail", item.detail);
           button.append(text);
           shortcuts.append(button);
+        });
+        shortcuts.querySelectorAll("[data-shortcut]").forEach((button) => {
+          button.addEventListener("click", () => {
+            const messages = {
+              home: "Les commandes de la maison pourront être reliées à une API domotique.",
+              music: "Les contrôles musicaux sont pour le moment des exemples d'interface.",
+              calendar: "Le planning affiché est un exemple, non relié à ton calendrier.",
+              wellbeing: "Prends une respiration lente, puis reprends à ton rythme."
+            };
+            toastMessage(messages[button.dataset.shortcut] || "Raccourci indisponible.");
+          });
         });
 
         const weather = dashboardData.weather;
@@ -720,7 +720,8 @@
         }
         message.append(label, body);
         conversation.append(message);
-        message.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        message.scrollIntoView({ block: "nearest", behavior });
         return message;
       }
 
@@ -846,7 +847,10 @@
           const secs = Math.floor((left % 60000) / 1000);
           $("#timer-countdown").textContent = `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
           if (!left) {
+            if (!timerEndsAt) return;
+            timerEndsAt = 0;
             clearInterval(timerTicker);
+            clearTimeout(timerHandle);
             $("#timer-strip").classList.remove("visible");
             addMessage("Le minuteur est terminé.", "assistant");
             say("Le minuteur est terminé.");
@@ -1187,6 +1191,7 @@
       $("#cancel-timer").addEventListener("click", () => {
         clearTimeout(timerHandle);
         clearInterval(timerTicker);
+        timerEndsAt = 0;
         $("#timer-strip").classList.remove("visible");
         addMessage("Minuteur annulé.", "assistant");
       });

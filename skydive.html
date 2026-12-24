@@ -234,7 +234,8 @@
         label.textContent = role === "user" ? "VOUS" : "SKYDIVE · DÉMO";
         message.append(label, document.createTextNode(text));
         conversation.append(message);
-        message.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+        message.scrollIntoView({ block: "nearest", behavior });
       }
 
       document.querySelector("#prompt-form").addEventListener("submit", (event) => {
