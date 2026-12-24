@@ -55,7 +55,7 @@ Pour arrêter le serveur web, revenez au terminal et faites `Ctrl+C`. Ollama doi
 
 ## Solution de secours en ligne
 
-Si Raphia ne fonctionne pas sur votre appareil, vous pouvez discuter avec le bot en ligne [ChatGPT](https://chatgpt.com/). ChatGPT est un service distinct : contrairement à Raphia configuré avec Ollama, les échanges ne sont pas traités uniquement sur votre ordinateur. Consultez les conditions et les paramètres de confidentialité du service avant d'y partager des informations personnelles.
+Si Raphia ne fonctionne pas sur votre appareil, [ouvrez ChatGPT avec un contexte de dépannage prérempli](https://chatgpt.com/?q=Je%20n%27arrive%20pas%20%C3%A0%20faire%20fonctionner%20Raphia%2C%20un%20assistant%20local%20utilisant%20Ollama%20%28http%3A%2F%2Flocalhost%3A11434%29%20et%20le%20mod%C3%A8le%20qwen3%3A4b%2C%20servi%20localement%20sur%20http%3A%2F%2Flocalhost%3A8000.%20Aide-moi%20%C3%A0%20diagnostiquer%20le%20probl%C3%A8me%20avec%20des%20%C3%A9tapes%20simples.%20Mon%20probl%C3%A8me%20%3A%20), puis décrivez votre problème à la suite du texte prérempli. Le message n'est pas envoyé automatiquement. ChatGPT est un service distinct : contrairement à Raphia configuré avec Ollama, les échanges ne sont pas traités uniquement sur votre ordinateur. Consultez les conditions et les paramètres de confidentialité du service avant d'y partager des informations personnelles.
 
 ## Dépannage
 
