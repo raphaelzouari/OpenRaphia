@@ -1,12 +1,74 @@
 # Raphia
 
-Interface personnelle responsive en HTML, CSS et JavaScript natifs. L'accueil présente le tableau de bord Paris ; l'orbe, l'onde et les libellés reflètent les états de l'assistant. Les commandes et l'historique continuent d'utiliser le traitement local et Ollama déjà présents dans `assistant.html` (requête non-streamée `POST /api/chat`).
+Raphia est un assistant personnel avec une interface en français. Il utilise un modèle de langage local via [Ollama](https://ollama.com/). Le projet est composé de fichiers HTML, CSS et JavaScript natifs : aucune compilation ni dépendance Node.js n'est requise.
 
-## Lancer
+## Prérequis
 
-1. Installer [Ollama](https://ollama.com/download) et télécharger un modèle, par exemple `ollama pull qwen3:4b`.
-2. Démarrer Ollama (`ollama serve` si nécessaire).
-3. Dans le dépôt, lancer `python3 -m http.server 8000`.
-4. Ouvrir `http://localhost:8000/` (ou directement `/assistant.html`), puis choisir **Réglages → Tester la connexion**.
+- Un ordinateur sous Windows, macOS ou Linux.
+- [Python 3](https://www.python.org/downloads/) pour lancer le serveur web local.
+- [Ollama](https://ollama.com/download) et un modèle compatible installé sur l'ordinateur.
+- Un navigateur récent. La reconnaissance vocale dépend des fonctionnalités disponibles dans le navigateur.
 
-Les informations de météo, communications, notifications, lecture et planning sont des exemples dans `dashboard-data.js`, prêtes à être remplacées par des API. L'aperçu d'écran et les raccourcis Maison/Musique ne sont pas reliés à des services externes. La reconnaissance du micro utilise l'API vocale du navigateur et nécessite une activation explicite ; le traitement audio dépend du navigateur. Le profil facultatif reste stocké dans le navigateur et n'est ajouté au contexte qu'avec consentement. La requête de langage reste locale à Ollama.
+## Installation
+
+1. Installez Ollama depuis [ollama.com/download](https://ollama.com/download).
+2. Ouvrez un terminal et téléchargez le modèle utilisé par défaut :
+
+   ```sh
+   ollama pull qwen3:4b
+   ```
+
+   Ce modèle demande plusieurs gigaoctets d'espace disque. Vous pouvez choisir un autre modèle compatible et le sélectionner ensuite dans les réglages de Raphia.
+
+3. Vérifiez que le modèle est disponible :
+
+   ```sh
+   ollama list
+   ```
+
+   Ollama démarre généralement automatiquement après son installation. Si nécessaire, lancez-le avec :
+
+   ```sh
+   ollama serve
+   ```
+
+4. Téléchargez ou clonez ce dépôt, puis ouvrez un terminal dans le dossier du projet.
+5. Démarrez le serveur web local :
+
+   ```sh
+   python3 -m http.server 8000
+   ```
+
+   Sous Windows, la commande peut être `python -m http.server 8000`.
+
+6. Ouvrez [http://localhost:8000/](http://localhost:8000/) dans votre navigateur.
+7. Dans Raphia, ouvrez **Réglages**, vérifiez l'adresse `http://localhost:11434` et le nom du modèle `qwen3:4b`, puis sélectionnez **Tester la connexion**.
+
+Pour arrêter le serveur web, revenez au terminal et faites `Ctrl+C`. Ollama doit rester lancé pendant l'utilisation de l'assistant.
+
+## Utilisation
+
+- Écrivez un message dans le champ en bas de l'écran et appuyez sur **Entrée** ou sur le bouton d'envoi.
+- Pour utiliser la voix, autorisez l'accès au micro dans le navigateur, activez l'écoute et dites **« Raphia »**, puis votre demande.
+- Le bouton de lecture vocale active ou désactive la lecture des réponses, si la synthèse vocale est disponible.
+- Le profil de découverte est facultatif. Les informations choisies sont conservées dans le stockage local du navigateur ; elles ne sont ajoutées au contexte de l'assistant qu'après consentement.
+
+## Dépannage
+
+### Raphia ne se connecte pas à Ollama
+
+- Vérifiez qu'Ollama fonctionne et que l'adresse dans **Réglages** est `http://localhost:11434`.
+- Vérifiez que le nom du modèle correspond à un modèle installé avec `ollama list`.
+- Si le modèle est absent, installez-le avec `ollama pull qwen3:4b`, ou sélectionnez dans les réglages un autre modèle présent.
+- Utilisez l'adresse du site `http://localhost:8000` et non `file://` en ouvrant directement le fichier HTML.
+- Si le navigateur signale un problème d'accès réseau ou CORS, vérifiez la configuration d'Ollama et que son origine autorise `http://localhost:8000`.
+
+### Le micro ne fonctionne pas
+
+La reconnaissance vocale utilise l'API Web Speech du navigateur, qui n'est pas prise en charge partout. Autorisez le micro et essayez un navigateur compatible. Le microphone peut fonctionner par l'intermédiaire d'un service du navigateur : seul le modèle de conversation est exécuté localement par Ollama.
+
+## Données et limites actuelles
+
+La météo, les communications, les notifications, la lecture musicale et le planning sont des données d'exemple définies dans `dashboard-data.js`. Les raccourcis Maison et Musique ne commandent pas encore de services externes. L'interface de vision est un aperçu ; elle ne constitue pas une intégration complète à un service de vision.
+
+L'historique de conversation est utilisé pendant la session de l'assistant. Les notes et le profil facultatif sont stockés dans le navigateur. Pour les effacer, utilisez **Effacer les notes** dans le panneau Notes et **Effacer mes informations** dans **Réglages**, ou effacez les données du site dans le navigateur.
